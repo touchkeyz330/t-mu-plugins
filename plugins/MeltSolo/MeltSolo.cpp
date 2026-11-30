@@ -59,6 +59,7 @@ enum
     kGlide, kLegato, kBend, kRibbon, kRibDest, kRibRange, kWheelDest, kAfter,
     kDrive, kChoMix, kChoRate, kDlyMix, kDlyTime, kDlyFb, kRevMix, kRevSize, kPan,
     kP1Name, kP2Name, kP3Name, kP4Name, kMeter, kNoteLight,
+    kF1Drive, kDrift,                         // added later: always append new parameters at the end
     kNumParams
 };
 enum { M_STD, M_COMB, M_VPM, M_MOD, M_BRASS, M_REED, M_PLUCK };
@@ -72,6 +73,7 @@ const char* const kPNames[7][4] = {
     { "BREATH", "REED", "BORE TONE", "NOISE" },
     { "POSITION", "DECAY", "DAMPING", "HARDNESS" },
 };
+const float kModelGain[7] = { 2.0f, 1.6f, 0.8f, 1.6f, 0.8f, 0.8f, 1.7f };   // per-model level balance (tuned by test)
 const float kDlyBeats[] = { 0.25f, 0.375f, 0.5f, 0.75f, 1.0f, 1.5f };
 
 // ------------------------------------------------------------------ factory patches
@@ -81,23 +83,23 @@ const std::vector<Patch>& patches()
 {
     static const std::vector<Patch> list = {
         { "Init", {} },
-        { "Silk Lead", { {kModel, M_STD}, {kP1, 15}, {kP3, 20}, {kP4, 35}, {kCut1, 62}, {kRes1, 25}, {kEgAmt1, 30}, {kGlide, 18}, {kLegato, 1}, {kVibrato, 12}, {kDlyMix, 22}, {kRevMix, 18} } },
-        { "Fat Mono Bass", { {kModel, M_STD}, {kOctave, 1}, {kP1, 40}, {kP4, 20}, {kMixSub, 70}, {kCut1, 30}, {kRes1, 35}, {kEgAmt1, 55}, {kFD, 30}, {kFS, 10}, {kAR, 8}, {kDrive, 25} } },
-        { "Brass Section", { {kModel, M_BRASS}, {kP1, 75}, {kP2, 50}, {kP3, 60}, {kP4, 10}, {kCut1, 80}, {kAA, 12}, {kAR, 20}, {kVibrato, 10}, {kChoMix, 30}, {kRevMix, 25} } },
+        { "Silk Lead", { {kVolume, -5}, {kModel, M_STD}, {kP1, 15}, {kP3, 20}, {kP4, 35}, {kCut1, 62}, {kRes1, 25}, {kEgAmt1, 30}, {kGlide, 18}, {kLegato, 1}, {kVibrato, 12}, {kDlyMix, 22}, {kRevMix, 18} } },
+        { "Fat Mono Bass", { {kVolume, -6}, {kModel, M_STD}, {kOctave, 1}, {kP1, 40}, {kP4, 20}, {kMixSub, 70}, {kCut1, 30}, {kRes1, 35}, {kEgAmt1, 55}, {kFD, 30}, {kFS, 10}, {kAR, 8}, {kDrive, 25} } },
+        { "Brass Section", { {kVolume, -5}, {kModel, M_BRASS}, {kP1, 75}, {kP2, 50}, {kP3, 60}, {kP4, 10}, {kCut1, 80}, {kAA, 12}, {kAR, 20}, {kVibrato, 10}, {kChoMix, 30}, {kRevMix, 25} } },
         { "Muted Trumpet", { {kModel, M_BRASS}, {kP1, 60}, {kP2, 62}, {kP3, 30}, {kCut1, 58}, {kRes1, 20}, {kVibrato, 14}, {kRevMix, 20} } },
         { "Night Sax", { {kModel, M_REED}, {kP1, 70}, {kP2, 45}, {kP3, 65}, {kP4, 25}, {kCut1, 75}, {kAA, 10}, {kVibrato, 18}, {kGlide, 10}, {kLegato, 1}, {kRevMix, 28} } },
         { "Clarinet", { {kModel, M_REED}, {kP1, 55}, {kP2, 60}, {kP3, 35}, {kP4, 10}, {kCut1, 70}, {kVibrato, 6}, {kRevMix, 18} } },
-        { "Nylon Pluck", { {kModel, M_PLUCK}, {kP1, 30}, {kP2, 55}, {kP3, 45}, {kP4, 40}, {kCut1, 85}, {kAS, 100}, {kAR, 35}, {kRevMix, 22} } },
-        { "Steel Harp", { {kModel, M_PLUCK}, {kP1, 15}, {kP2, 75}, {kP3, 20}, {kP4, 80}, {kCut1, 95}, {kAS, 100}, {kAR, 55}, {kChoMix, 30}, {kRevMix, 35} } },
-        { "Trap Pluck Bass", { {kModel, M_PLUCK}, {kOctave, 1}, {kP1, 40}, {kP2, 40}, {kP3, 60}, {kP4, 55}, {kMixSub, 45}, {kCut1, 60}, {kAS, 100}, {kAR, 15}, {kDrive, 30} } },
-        { "Comb Bell", { {kModel, M_COMB}, {kP1, 70}, {kP2, 92}, {kP3, 25}, {kP4, 30}, {kCut1, 80}, {kAD, 70}, {kAS, 0}, {kAR, 60}, {kRevMix, 40}, {kRevSize, 70} } },
-        { "Air Flute", { {kModel, M_COMB}, {kP1, 0}, {kP2, 80}, {kP3, 55}, {kMixNoise, 15}, {kCut1, 70}, {kAA, 25}, {kVibrato, 12}, {kRevMix, 30} } },
-        { "VPM Growl", { {kModel, M_VPM}, {kP1, 25}, {kP2, 55}, {kP3, 35}, {kP4, 40}, {kL1P1, 30}, {kL1Rate, 30}, {kCut1, 55}, {kRes1, 30}, {kDrive, 35} } },
-        { "Glass Keys", { {kModel, M_VPM}, {kP1, 55}, {kP2, 35}, {kP3, 5}, {kP4, 10}, {kCut1, 90}, {kAD, 55}, {kAS, 30}, {kAR, 40}, {kChoMix, 35}, {kRevMix, 35} } },
-        { "Ring Lead", { {kModel, M_MOD}, {kP1, 70}, {kP2, 20}, {kP3, 0}, {kP4, 55}, {kCut1, 70}, {kVibrato, 10}, {kDlyMix, 28}, {kRevMix, 20} } },
-        { "Sync Scream", { {kModel, M_MOD}, {kP1, 0}, {kP2, 10}, {kP3, 85}, {kP4, 40}, {kRibDest, 2}, {kCut1, 65}, {kRes1, 30}, {kDrive, 40}, {kDlyMix, 20} } },
-        { "Hollow Square", { {kModel, M_STD}, {kP1, 100}, {kP2, 30}, {kF1Type, 2}, {kCut1, 40}, {kRes1, 30}, {kVibrato, 8}, {kChoMix, 25} } },
-        { "Slow Sweep", { {kModel, M_STD}, {kP1, 20}, {kP4, 60}, {kCut1, 25}, {kRes1, 55}, {kEgAmt1, 50}, {kFA, 60}, {kFD, 75}, {kFS, 40}, {kAA, 30}, {kAR, 55}, {kRevMix, 35} } },
+        { "Nylon Pluck", { {kVolume, -1}, {kModel, M_PLUCK}, {kP1, 30}, {kP2, 55}, {kP3, 45}, {kP4, 40}, {kCut1, 85}, {kAS, 100}, {kAR, 35}, {kRevMix, 22} } },
+        { "Steel Harp", { {kVolume, -1}, {kModel, M_PLUCK}, {kP1, 15}, {kP2, 75}, {kP3, 20}, {kP4, 80}, {kCut1, 95}, {kAS, 100}, {kAR, 55}, {kChoMix, 30}, {kRevMix, 35} } },
+        { "Trap Pluck Bass", { {kVolume, -5}, {kModel, M_PLUCK}, {kOctave, 1}, {kP1, 40}, {kP2, 40}, {kP3, 60}, {kP4, 55}, {kMixSub, 45}, {kCut1, 60}, {kAS, 100}, {kAR, 15}, {kDrive, 30} } },
+        { "Comb Bell", { {kVolume, -5}, {kModel, M_COMB}, {kP1, 70}, {kP2, 92}, {kP3, 25}, {kP4, 30}, {kCut1, 80}, {kAD, 70}, {kAS, 0}, {kAR, 60}, {kRevMix, 40}, {kRevSize, 70} } },
+        { "Air Flute", { {kVolume, 4}, {kModel, M_COMB}, {kP1, 0}, {kP2, 80}, {kP3, 55}, {kMixNoise, 15}, {kCut1, 70}, {kAA, 25}, {kVibrato, 12}, {kRevMix, 30} } },
+        { "VPM Growl", { {kVolume, -6}, {kModel, M_VPM}, {kP1, 25}, {kP2, 55}, {kP3, 35}, {kP4, 40}, {kL1P1, 30}, {kL1Rate, 30}, {kCut1, 55}, {kRes1, 30}, {kDrive, 35} } },
+        { "Glass Keys", { {kVolume, 0}, {kModel, M_VPM}, {kP1, 55}, {kP2, 35}, {kP3, 5}, {kP4, 10}, {kCut1, 90}, {kAD, 55}, {kAS, 30}, {kAR, 40}, {kChoMix, 35}, {kRevMix, 35} } },
+        { "Ring Lead", { {kVolume, -2}, {kModel, M_MOD}, {kP1, 70}, {kP2, 20}, {kP3, 0}, {kP4, 55}, {kCut1, 70}, {kVibrato, 10}, {kDlyMix, 28}, {kRevMix, 20} } },
+        { "Sync Scream", { {kVolume, -6}, {kModel, M_MOD}, {kP1, 0}, {kP2, 10}, {kP3, 85}, {kP4, 40}, {kRibDest, 2}, {kCut1, 65}, {kRes1, 30}, {kDrive, 40}, {kDlyMix, 20} } },
+        { "Hollow Square", { {kVolume, 2}, {kModel, M_STD}, {kP1, 100}, {kP2, 30}, {kF1Type, 1}, {kCut1, 55}, {kRes1, 25}, {kVibrato, 8}, {kChoMix, 25} } },
+        { "Slow Sweep", { {kVolume, -2}, {kModel, M_STD}, {kP1, 20}, {kP4, 60}, {kCut1, 25}, {kRes1, 55}, {kEgAmt1, 50}, {kFA, 60}, {kFD, 75}, {kFS, 40}, {kAA, 30}, {kAR, 55}, {kRevMix, 35} } },
     };
     return list;
 }
@@ -233,6 +235,8 @@ public:
         }
         addParam(floatParam("meter", "Meter", 0, 1, 0, "", 2));
         addParam(intParam("notelight", "Note Light", 0, 1, 0));
+        addParam(floatParam("f1drive", "Filter Drive", 0, 100, 15, "", 0));
+        addParam(floatParam("drift", "Analog Drift", 0, 100, 25, "", 0));
         for (auto& f : notify_) f.store(0);
     }
     ~MeltSolo() override
@@ -296,7 +300,8 @@ public:
         cho_[0].init((int)(sr * 0.05)); cho_[1].init((int)(sr * 0.05));
         dly_[0].init((int)(sr * 3.2)); dly_[1].init((int)(sr * 3.2));
         verb_.prepare(sr);
-        for (auto* f : { &f1_, &f2_ }) f->setSampleRate(sr);
+        for (auto* f : { &f1_, &f2_, &body1_, &body2_ }) f->setSampleRate(sr);
+        body1_.set(190.0f, 0.55f); body2_.set(520.0f, 0.45f);
         fEnv_.setSampleRate(sr); aEnv_.setSampleRate(sr);
         lastPatch_ = getInt(kPatch); lastModel_ = getInt(kModel);
         guard_ = 0.4f;
@@ -314,7 +319,7 @@ public:
     void reset() override
     {
         wg_.clear(); wg2_.clear(); comb2_.clear(); cho_[0].clear(); cho_[1].clear(); dly_[0].clear(); dly_[1].clear(); verb_.clear();
-        f1_.reset(); f2_.reset(); fEnv_.reset(); aEnv_.reset();
+        f1_.reset(); f2_.reset(); body1_.reset(); body2_.reset(); fEnv_.reset(); aEnv_.reset();
         nHeld_ = 0; gate_ = false; dcX_ = dcY_ = 0; lipY1_ = lipY2_ = lipX1_ = lipX2_ = 0; boreLp_ = 0; pluckLp_ = 0;
         lastPatch_ = getInt(kPatch); lastModel_ = getInt(kModel); guard_ = 0.4f;
     }
@@ -355,6 +360,11 @@ public:
         const float bendSemi = bend_ * (float)getInt(kBend);
 
         // oscillator 2 / mixer / filter settings
+        const float driftAmt = get(kDrift) / 100.0f;
+        const float fDrive = 1.0f + 9.0f * (get(kF1Drive) / 100.0f) * (get(kF1Drive) / 100.0f);
+        f1_.setDrive(fDrive); f2_.setDrive(fDrive);
+        const float scoopK = std::exp(-1.0f / (0.06f * sr_)), chiffK = std::exp(-1.0f / (0.03f * sr_));
+        const float modelGain = kModelGain[model];
         const int o2mode = getInt(kO2Mode), o2wave = getInt(kO2Wave);
         const float o2ratio = std::pow(2.0f, ((float)getInt(kO2Semi) + get(kO2Fine) / 100.0f) / 12.0f);
         const float m1 = get(kMix1) / 100.0f, m2 = o2mode == 0 ? 0.0f : get(kMix2) / 100.0f, ms = get(kMixSub) / 100.0f, mn = get(kMixNoise) / 100.0f;
@@ -382,7 +392,11 @@ public:
             lfo2Ph_ += lfo2Rate / sr_; if (lfo2Ph_ >= 1) lfo2Ph_ -= 1;
             const float lfo = lfoValue(getInt(kL1Wave));
             const float lfo2 = std::sin(2.0f * (float)M_PI * lfo2Ph_);
-            const float note = curNote_ + octave + bendSemi + ribPitch + lfo * vib * 0.5f;
+            // analog drift: a slow wander of a few cents, different on every note
+            if (--driftCount_ <= 0) { driftCount_ = (int)(sr_ * 0.2f); driftT_ = rng_.next(); }
+            driftV_ += (driftT_ + noteDrift_ - driftV_) * (4.0f / sr_);
+            scoop_ *= scoopK; chiff_ *= chiffK;
+            const float note = curNote_ + octave + bendSemi + ribPitch + lfo * vib * 0.5f + driftV_ * driftAmt * 0.1f + scoop_;
             const float hz = mpc::clamp(440.0f * std::pow(2.0f, (note - 69.0f) / 12.0f), 8.0f, sr_ * 0.45f);
 
             const float fe = fEnv_.process(), ae = aEnv_.process();
@@ -390,7 +404,12 @@ public:
 
             // ---- oscillator 1 (the model)
             const float breath = mpc::clamp(ae * breathMod, 0.0f, 1.2f);
-            float o1 = osc1(model, hz, Pm, breath);
+            float o1 = osc1(model, hz, Pm, breath) * modelGain;
+            if (chiff_ > 0.001f)
+            {   // breath chiff on the attack of blown models
+                const float nz = rng_.next(); chiffLp_ += (nz - chiffLp_) * 0.3f;
+                o1 += (nz - chiffLp_) * chiff_ * 0.35f * breath;
+            }
             // master phase (for sub, sync, ring)
             mPh_ += hz / sr_; bool wrapped = false; if (mPh_ >= 1) { mPh_ -= 1; wrapped = true; }
 
@@ -506,7 +525,9 @@ private:
     float osc1(int model, float hz, const float* P, float breath)
     {
         const float dt = hz / sr_;
-        const float period = sr_ / hz;
+        // the resonators' length slides (about 1 ms) instead of jumping, so note changes don't click
+        smPeriod_ = smPeriod_ <= 0 ? sr_ / hz : smPeriod_ + (sr_ / hz - smPeriod_) * 0.02f;
+        const float period = smPeriod_;
         if (newModel_) { newModel_ = false; wg_.clear(); wg2_.clear(); comb2_.clear(); lipY1_ = lipY2_ = lipX1_ = lipX2_ = 0; boreLp_ = 0; dcX_ = dcY_ = 0; }
         switch (model)
         {
@@ -526,13 +547,14 @@ private:
                     ph += d; if (ph >= 1) ph -= 1;
                 }
                 if (P[2] > 0.001f) y = std::sin(y * (1.0f + P[2] * 4.0f) * 1.5707963f);
-                return y * 0.6f;
+                return y * 0.6f * (1.0f - 0.4f * P[0]);   // a square is louder than a saw: keep them even
             }
             case M_COMB:
             {   // excitation (noise <-> saw) through a tuned comb resonator with damping
                 const float saw = 2.0f * stdPh_[0] - 1.0f - polyBlep(stdPh_[0], dt);
                 stdPh_[0] += dt; if (stdPh_[0] >= 1) stdPh_[0] -= 1;
-                const float ex = (rng_.next() * (1.0f - P[0]) + saw * P[0]) * 0.25f;
+                exLp_ += ((rng_.next() * (1.0f - P[0]) + saw * P[0]) - exLp_) * 0.45f;   // soften the strike a little
+                const float ex = exLp_ * 0.3f;
                 const float fb = 0.5f + 0.495f * P[1];
                 const float kC = 1.0f - P[2] * 0.85f;
                 const float back = wg_.tap(std::max(2.0f, period - lpDelay(kC, 2.0f * (float)M_PI * dt)));
@@ -587,6 +609,7 @@ private:
                 float lip = ph < open ? 0.5f - 0.5f * std::cos(2.0f * (float)M_PI * ph / open) : 0.0f;
                 ph += dt * (1.0f + rng_.next() * P[3] * 0.01f); if (ph >= 1) ph -= 1;
                 lip = lip * blow * (1.0f + rng_.next() * P[3] * 0.6f);              // growl: rough breath
+                lip += rng_.next() * blow * 0.03f;                                     // air in the horn
                 // bore: tuned resonance that reinforces the harmonics of the note
                 const float back = wg_.tap(period);
                 boreLp_ += (back - boreLp_) * (0.35f + 0.5f * P[2]);
@@ -645,7 +668,9 @@ private:
                 pluckLp_ += (back - pluckLp_) * kP;
                 const float y = pluckLp_ * loopGain;
                 wg_.push(y);
-                return back;
+                // guitar body: two soft resonances under the string
+                const float b1 = body1_.process(back, SVF::Mode::Bandpass), b2 = body2_.process(back, SVF::Mode::Bandpass);
+                return back + 0.5f * b1 + 0.35f * b2;
             }
         }
     }
@@ -688,6 +713,11 @@ private:
             vel_ = vel;
             fEnv_.noteOn(); aEnv_.noteOn();
             pluckFresh_ = true;
+            const float P2 = get(kP2) / 100.0f;
+            if (lastModel_ == M_BRASS) scoop_ = -(0.15f + 0.55f * (1.0f - P2)) * (0.5f + 0.5f * vel);   // lips slide up into the note
+            else if (lastModel_ == M_REED) scoop_ = -0.12f;
+            if (lastModel_ == M_BRASS || lastModel_ == M_REED || lastModel_ == M_COMB) chiff_ = 0.4f + 0.6f * vel;
+            noteDrift_ = rng_.next() * 0.5f;
         }
         else if (lastModel_ == M_PLUCK) pluckFresh_ = true;               // a string is always plucked again
         gate_ = true;
@@ -756,12 +786,13 @@ private:
     float targetNote_ = 60, curNote_ = 60, vel_ = 0.8f, bend_ = 0, wheel_ = 0, pressure_ = 0;
     float stdPh_[3] = { 0, 0.33f, 0.66f }, modPh_ = 0, slavePh_ = 0, mPh_ = 0, o2Ph_ = 0, vpmFb_ = 0;
     float sub0_ = 0; bool subFlip_ = false;
+    float driftV_ = 0, driftT_ = 0, noteDrift_ = 0, scoop_ = 0, chiff_ = 0, chiffLp_ = 0; int driftCount_ = 0;
     float lfoPh_ = 0, lfo2Ph_ = 0, sh_ = 0, choPh_ = 0;
-    float lipX1_ = 0, lipX2_ = 0, dc2X_ = 0, dc2Y_ = 0;
+    float smPeriod_ = 0, exLp_ = 0, lipX1_ = 0, lipX2_ = 0, dc2X_ = 0, dc2Y_ = 0;
     float combLp_ = 0, comb2Lp_ = 0, lipY1_ = 0, lipY2_ = 0, boreLp_ = 0, pluckLp_ = 0, dcX_ = 0, dcY_ = 0;
     Delay wg_, wg2_, comb2_, cho_[2], dly_[2];
     Reverb verb_;
-    SVF f1_, f2_;
+    SVF f1_, f2_, body1_, body2_;
     ADSR fEnv_, aEnv_;
     Xor rng_;
     std::atomic<uint8_t> notify_[kNumParams];
