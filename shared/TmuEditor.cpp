@@ -110,21 +110,26 @@ public:
 class KnobElem : public StripElem
 {
 public:
-    KnobElem(Editor& e, int p, juce::Image im, int frames, bool jogWheel) : StripElem(e, p, std::move(im), frames), jog(jogWheel)
+    KnobElem(Editor& e, int p, juce::Image im, int frames, bool jogWheel, bool horizontal = false, bool springBack = false)
+        : StripElem(e, p, std::move(im), frames), jog(jogWheel), horiz(horizontal), spring(springBack)
     {
         setInterceptsMouseClicks(true, false);
-        setMouseCursor(jog ? juce::MouseCursor::DraggingHandCursor : juce::MouseCursor::UpDownResizeCursor);
+        setMouseCursor(jog ? juce::MouseCursor::DraggingHandCursor : horiz ? juce::MouseCursor::LeftRightResizeCursor : juce::MouseCursor::UpDownResizeCursor);
     }
+    // a horizontal strip (Melt Solo's model selector and ribbon) follows the finger: value = where you touch
+    float xValue(const juce::MouseEvent& e) const { return juce::jlimit(0.0f, 1.0f, e.position.x / (float)juce::jmax(1, getWidth())); }
     void mouseDown(const juce::MouseEvent& e) override
     {
         startV = ed.value(param);
         lastAngle = angleAt(e.position);
         ed.proc.beginUi(param);
+        if (horiz) ed.proc.setFromUi(param, xValue(e), false);
     }
     void mouseDrag(const juce::MouseEvent& e) override
     {
         float v;
-        if (jog)
+        if (horiz) v = xValue(e);
+        else if (jog)
         {   // turn it like a record: the angle you move round the centre is the amount it turns
             const float a = angleAt(e.position);
             float d = a - lastAngle;
@@ -141,10 +146,14 @@ public:
         }
         ed.proc.setFromUi(param, v, false);
     }
-    void mouseUp(const juce::MouseEvent&) override { ed.proc.endUi(param); }
+    void mouseUp(const juce::MouseEvent&) override
+    {
+        if (spring) { const mpc::Param& pr = ed.proc.plugin().param(param); ed.proc.setFromUi(param, pr.toNormalised(pr.def), false); }
+        ed.proc.endUi(param);
+    }
     void mouseDoubleClick(const juce::MouseEvent&) override
     {
-        if (jog) return;
+        if (jog || horiz) return;
         const mpc::Param& pr = ed.proc.plugin().param(param);
         ed.proc.setFromUi(param, pr.toNormalised(pr.def));
     }
@@ -156,7 +165,7 @@ public:
         ed.proc.setFromUi(param, v);
     }
     float angleAt(juce::Point<float> p) const { const auto c = getLocalBounds().toFloat().getCentre(); return std::atan2(p.y - c.y, p.x - c.x); }
-    bool jog; float startV = 0, lastAngle = 0;
+    bool jog, horiz, spring; float startV = 0, lastAngle = 0;
 };
 
 // an image button: toggle, one of a group, or held (momentary). One button can be dragged
@@ -379,7 +388,8 @@ void Editor::addEntry(juce::Component& parent, const juce::var& entry, int handl
     {
         const juce::String strip = data["filmStrip"].toString();
         const bool jog = strip.containsIgnoreCase("jog") || strip.containsIgnoreCase("platter");
-        el = std::make_unique<KnobElem>(*this, handle, image(strip), (int)data["numFrames"], jog);
+        const bool horiz = data["dragOrientation"].toString() == "Horizontal" && !jog;
+        el = std::make_unique<KnobElem>(*this, handle, image(strip), (int)data["numFrames"], jog, horiz, momentary);
     }
     else if (type == "Button")
         el = std::make_unique<ButtonElem>(*this, handle, image(data["onImage"].toString()), image(data["offImage"].toString()),
