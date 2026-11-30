@@ -83,23 +83,23 @@ const std::vector<Patch>& patches()
 {
     static const std::vector<Patch> list = {
         { "Init", {} },
-        { "Silk Lead", { {kVolume, -5}, {kModel, M_STD}, {kP1, 15}, {kP3, 20}, {kP4, 35}, {kCut1, 62}, {kRes1, 25}, {kEgAmt1, 30}, {kGlide, 18}, {kLegato, 1}, {kVibrato, 12}, {kDlyMix, 22}, {kRevMix, 18} } },
+        { "Silk Lead", { {kVolume, -5}, {kModel, M_STD}, {kP1, 15}, {kP3, 20}, {kP4, 35}, {kCut1, 62}, {kRes1, 25}, {kEgAmt1, 30}, {kGlide, 18}, {kLegato, 1}, {kVibrato, 12}, {kDlyMix, 11}, {kRevMix, 9} } },
         { "Fat Mono Bass", { {kVolume, -6}, {kModel, M_STD}, {kOctave, 1}, {kP1, 40}, {kP4, 20}, {kMixSub, 70}, {kCut1, 30}, {kRes1, 35}, {kEgAmt1, 55}, {kFD, 30}, {kFS, 10}, {kAR, 8}, {kDrive, 25} } },
-        { "Brass Section", { {kVolume, -5}, {kModel, M_BRASS}, {kP1, 75}, {kP2, 50}, {kP3, 60}, {kP4, 10}, {kCut1, 80}, {kAA, 12}, {kAR, 20}, {kVibrato, 10}, {kChoMix, 30}, {kRevMix, 25} } },
-        { "Muted Trumpet", { {kModel, M_BRASS}, {kP1, 60}, {kP2, 62}, {kP3, 30}, {kCut1, 58}, {kRes1, 20}, {kVibrato, 14}, {kRevMix, 20} } },
-        { "Night Sax", { {kModel, M_REED}, {kP1, 70}, {kP2, 45}, {kP3, 65}, {kP4, 25}, {kCut1, 75}, {kAA, 10}, {kVibrato, 18}, {kGlide, 10}, {kLegato, 1}, {kRevMix, 28} } },
-        { "Clarinet", { {kModel, M_REED}, {kP1, 55}, {kP2, 60}, {kP3, 35}, {kP4, 10}, {kCut1, 70}, {kVibrato, 6}, {kRevMix, 18} } },
-        { "Nylon Pluck", { {kVolume, -1}, {kModel, M_PLUCK}, {kP1, 30}, {kP2, 55}, {kP3, 45}, {kP4, 40}, {kCut1, 85}, {kAS, 100}, {kAR, 35}, {kRevMix, 22} } },
-        { "Steel Harp", { {kVolume, -1}, {kModel, M_PLUCK}, {kP1, 15}, {kP2, 75}, {kP3, 20}, {kP4, 80}, {kCut1, 95}, {kAS, 100}, {kAR, 55}, {kChoMix, 30}, {kRevMix, 35} } },
+        { "Brass Section", { {kVolume, -5}, {kModel, M_BRASS}, {kP1, 75}, {kP2, 50}, {kP3, 60}, {kP4, 10}, {kCut1, 80}, {kAA, 12}, {kAR, 20}, {kVibrato, 10}, {kChoMix, 30}, {kRevMix, 12} } },
+        { "Muted Trumpet", { {kModel, M_BRASS}, {kP1, 60}, {kP2, 62}, {kP3, 30}, {kCut1, 58}, {kRes1, 20}, {kVibrato, 14}, {kRevMix, 10} } },
+        { "Night Sax", { {kModel, M_REED}, {kP1, 70}, {kP2, 45}, {kP3, 65}, {kP4, 25}, {kCut1, 75}, {kAA, 10}, {kVibrato, 18}, {kGlide, 10}, {kLegato, 1}, {kRevMix, 14} } },
+        { "Clarinet", { {kModel, M_REED}, {kP1, 55}, {kP2, 60}, {kP3, 35}, {kP4, 10}, {kCut1, 70}, {kVibrato, 6}, {kRevMix, 9} } },
+        { "Nylon Pluck", { {kVolume, -1}, {kModel, M_PLUCK}, {kP1, 30}, {kP2, 55}, {kP3, 45}, {kP4, 40}, {kCut1, 85}, {kAS, 100}, {kAR, 35}, {kRevMix, 11} } },
+        { "Steel Harp", { {kVolume, -1}, {kModel, M_PLUCK}, {kP1, 15}, {kP2, 75}, {kP3, 20}, {kP4, 80}, {kCut1, 95}, {kAS, 100}, {kAR, 55}, {kChoMix, 30}, {kRevMix, 18} } },
         { "Trap Pluck Bass", { {kVolume, -5}, {kModel, M_PLUCK}, {kOctave, 1}, {kP1, 40}, {kP2, 40}, {kP3, 60}, {kP4, 55}, {kMixSub, 45}, {kCut1, 60}, {kAS, 100}, {kAR, 15}, {kDrive, 30} } },
-        { "Comb Bell", { {kVolume, -5}, {kModel, M_COMB}, {kP1, 70}, {kP2, 92}, {kP3, 25}, {kP4, 30}, {kCut1, 80}, {kAD, 70}, {kAS, 0}, {kAR, 60}, {kRevMix, 40}, {kRevSize, 70} } },
-        { "Air Flute", { {kVolume, 4}, {kModel, M_COMB}, {kP1, 0}, {kP2, 80}, {kP3, 55}, {kMixNoise, 15}, {kCut1, 70}, {kAA, 25}, {kVibrato, 12}, {kRevMix, 30} } },
+        { "Comb Bell", { {kVolume, -5}, {kModel, M_COMB}, {kP1, 70}, {kP2, 92}, {kP3, 25}, {kP4, 30}, {kCut1, 80}, {kAD, 70}, {kAS, 0}, {kAR, 60}, {kRevMix, 20}, {kRevSize, 70} } },
+        { "Air Flute", { {kVolume, 4}, {kModel, M_COMB}, {kP1, 0}, {kP2, 80}, {kP3, 55}, {kMixNoise, 15}, {kCut1, 70}, {kAA, 25}, {kVibrato, 12}, {kRevMix, 15} } },
         { "VPM Growl", { {kVolume, -6}, {kModel, M_VPM}, {kP1, 25}, {kP2, 55}, {kP3, 35}, {kP4, 40}, {kL1P1, 30}, {kL1Rate, 30}, {kCut1, 55}, {kRes1, 30}, {kDrive, 35} } },
-        { "Glass Keys", { {kVolume, 0}, {kModel, M_VPM}, {kP1, 55}, {kP2, 35}, {kP3, 5}, {kP4, 10}, {kCut1, 90}, {kAD, 55}, {kAS, 30}, {kAR, 40}, {kChoMix, 35}, {kRevMix, 35} } },
-        { "Ring Lead", { {kVolume, -2}, {kModel, M_MOD}, {kP1, 70}, {kP2, 20}, {kP3, 0}, {kP4, 55}, {kCut1, 70}, {kVibrato, 10}, {kDlyMix, 28}, {kRevMix, 20} } },
-        { "Sync Scream", { {kVolume, -6}, {kModel, M_MOD}, {kP1, 0}, {kP2, 10}, {kP3, 85}, {kP4, 40}, {kRibDest, 2}, {kCut1, 65}, {kRes1, 30}, {kDrive, 40}, {kDlyMix, 20} } },
+        { "Glass Keys", { {kVolume, 0}, {kModel, M_VPM}, {kP1, 55}, {kP2, 35}, {kP3, 5}, {kP4, 10}, {kCut1, 90}, {kAD, 55}, {kAS, 30}, {kAR, 40}, {kChoMix, 35}, {kRevMix, 18} } },
+        { "Ring Lead", { {kVolume, -2}, {kModel, M_MOD}, {kP1, 70}, {kP2, 20}, {kP3, 0}, {kP4, 55}, {kCut1, 70}, {kVibrato, 10}, {kDlyMix, 14}, {kRevMix, 10} } },
+        { "Sync Scream", { {kVolume, -6}, {kModel, M_MOD}, {kP1, 0}, {kP2, 10}, {kP3, 85}, {kP4, 40}, {kRibDest, 2}, {kCut1, 65}, {kRes1, 30}, {kDrive, 40}, {kDlyMix, 10} } },
         { "Hollow Square", { {kVolume, 2}, {kModel, M_STD}, {kP1, 100}, {kP2, 30}, {kF1Type, 1}, {kCut1, 55}, {kRes1, 25}, {kVibrato, 8}, {kChoMix, 25} } },
-        { "Slow Sweep", { {kVolume, -2}, {kModel, M_STD}, {kP1, 20}, {kP4, 60}, {kCut1, 25}, {kRes1, 55}, {kEgAmt1, 50}, {kFA, 60}, {kFD, 75}, {kFS, 40}, {kAA, 30}, {kAR, 55}, {kRevMix, 35} } },
+        { "Slow Sweep", { {kVolume, -2}, {kModel, M_STD}, {kP1, 20}, {kP4, 60}, {kCut1, 25}, {kRes1, 55}, {kEgAmt1, 50}, {kFA, 60}, {kFD, 75}, {kFS, 40}, {kAA, 30}, {kAR, 55}, {kRevMix, 18} } },
     };
     return list;
 }
@@ -149,7 +149,7 @@ struct Reverb
     { float v = a.b[(size_t)a.p]; float o = -x + v; a.b[(size_t)a.p] = x + v * 0.5f; if (++a.p >= (int)a.b.size()) a.p = 0; return o; }
     inline void run(float inL, float inR, float size, float& l, float& r)
     {
-        const float fb = 0.7f + 0.28f * size, xl = inL * 0.015f, xr = inR * 0.015f;
+        const float fb = 0.62f + 0.24f * size, xl = inL * 0.015f, xr = inR * 0.015f;
         l = r = 0;
         for (int i = 0; i < 8; ++i) { l += comb(cl[i], xl, fb, 0.25f); r += comb(cr[i], xr, fb, 0.25f); }
         for (int i = 0; i < 4; ++i) { l = allp(al[i], l); r = allp(ar[i], r); }
@@ -225,7 +225,7 @@ public:
         addParam(floatParam("dlymix", "Delay", 0, 100, 0, "", 0));
         addParam(choiceParam("dlytime", "Delay Time", { "1/16", "1/16.", "1/8", "1/8.", "1/4", "1/4." }, 3));
         addParam(floatParam("dlyfb", "Delay Feedback", 0, 100, 35, "", 0));
-        addParam(floatParam("revmix", "Reverb", 0, 100, 15, "", 0));
+        addParam(floatParam("revmix", "Reverb", 0, 100, 0, "", 0));
         addParam(floatParam("revsize", "Reverb Size", 0, 100, 55, "", 0));
         addParam(floatParam("pan", "Pan", -100, 100, 0, "", 0));
         for (int k = 0; k < 4; ++k)
@@ -235,8 +235,8 @@ public:
         }
         addParam(floatParam("meter", "Meter", 0, 1, 0, "", 2));
         addParam(intParam("notelight", "Note Light", 0, 1, 0));
-        addParam(floatParam("f1drive", "Filter Drive", 0, 100, 15, "", 0));
-        addParam(floatParam("drift", "Analog Drift", 0, 100, 25, "", 0));
+        addParam(floatParam("f1drive", "Filter Drive", 0, 100, 0, "", 0));
+        addParam(floatParam("drift", "Analog Drift", 0, 100, 10, "", 0));
         for (auto& f : notify_) f.store(0);
     }
     ~HolyTrinity() override
@@ -408,7 +408,7 @@ public:
             if (chiff_ > 0.001f)
             {   // breath chiff on the attack of blown models
                 const float nz = rng_.next(); chiffLp_ += (nz - chiffLp_) * 0.3f;
-                o1 += (nz - chiffLp_) * chiff_ * 0.35f * breath;
+                o1 += (nz - chiffLp_) * chiff_ * 0.10f * breath;
             }
             // master phase (for sub, sync, ring)
             mPh_ += hz / sr_; bool wrapped = false; if (mPh_ >= 1) { mPh_ -= 1; wrapped = true; }
@@ -479,7 +479,7 @@ public:
             if (revMix > 0.001f)
             {
                 float rl, rr; verb_.run(l, r, revSize, rl, rr);
-                l += rl * revMix * 1.4f; r += rr * revMix * 1.4f;
+                l += rl * revMix * 0.7f; r += rr * revMix * 0.7f;
             }
             l = softClip(l * vol); r = softClip(r * vol);
             if (!std::isfinite(l) || !std::isfinite(r)) { l = r = 0; panic(); }
@@ -609,7 +609,7 @@ private:
                 float lip = ph < open ? 0.5f - 0.5f * std::cos(2.0f * (float)M_PI * ph / open) : 0.0f;
                 ph += dt * (1.0f + rng_.next() * P[3] * 0.01f); if (ph >= 1) ph -= 1;
                 lip = lip * blow * (1.0f + rng_.next() * P[3] * 0.6f);              // growl: rough breath
-                lip += rng_.next() * blow * 0.03f;                                     // air in the horn
+                lip += rng_.next() * blow * 0.008f;                                     // air in the horn
                 // bore: tuned resonance that reinforces the harmonics of the note
                 const float back = wg_.tap(period);
                 boreLp_ += (back - boreLp_) * (0.35f + 0.5f * P[2]);
@@ -670,7 +670,7 @@ private:
                 wg_.push(y);
                 // guitar body: two soft resonances under the string
                 const float b1 = body1_.process(back, SVF::Mode::Bandpass), b2 = body2_.process(back, SVF::Mode::Bandpass);
-                return back + 0.5f * b1 + 0.35f * b2;
+                return back + 0.2f * b1 + 0.12f * b2;
             }
         }
     }
