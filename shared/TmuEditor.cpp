@@ -116,7 +116,7 @@ public:
         setInterceptsMouseClicks(true, false);
         setMouseCursor(jog ? juce::MouseCursor::DraggingHandCursor : horiz ? juce::MouseCursor::LeftRightResizeCursor : juce::MouseCursor::UpDownResizeCursor);
     }
-    // a horizontal strip (Melt Solo's model selector and ribbon) follows the finger: value = where you touch
+    // a horizontal strip (Holy Trinity's model selector and ribbon) follows the finger: value = where you touch
     float xValue(const juce::MouseEvent& e) const { return juce::jlimit(0.0f, 1.0f, e.position.x / (float)juce::jmax(1, getWidth())); }
     void mouseDown(const juce::MouseEvent& e) override
     {

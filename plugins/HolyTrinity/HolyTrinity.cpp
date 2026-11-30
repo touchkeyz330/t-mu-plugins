@@ -1,4 +1,4 @@
-// Melt Solo (T-MU) - a monophonic physical-modeling synthesizer.
+// Holy Trinity (T-MU) - a monophonic physical-modeling synthesizer.
 //
 // SPDX-License-Identifier: MIT
 //
@@ -156,10 +156,10 @@ struct Reverb
     }
 };
 
-class MeltSolo : public mpc::Plugin
+class HolyTrinity : public mpc::Plugin
 {
 public:
-    MeltSolo() : mpc::Plugin(makeInfo())
+    HolyTrinity() : mpc::Plugin(makeInfo())
     {
         using mpc::floatParam; using mpc::intParam; using mpc::choiceParam; using mpc::boolParam;
         addParam(intParam("info", "Info", 0, 1000, 0));
@@ -239,7 +239,7 @@ public:
         addParam(floatParam("drift", "Analog Drift", 0, 100, 25, "", 0));
         for (auto& f : notify_) f.store(0);
     }
-    ~MeltSolo() override
+    ~HolyTrinity() override
     {
         running_.store(false);
         if (notifier_.joinable()) notifier_.join();
@@ -248,8 +248,8 @@ public:
     static mpc::PluginInfo makeInfo()
     {
         mpc::PluginInfo i;
-        i.name = "Melt Solo"; i.vendor = "T-MU";
-        i.uniqueId = MPC_FOURCC('T', 'm', 's', 'o');
+        i.name = "Holy Trinity"; i.vendor = "T-MU";
+        i.uniqueId = MPC_FOURCC('T', 'h', 't', 'y');
         i.version = 1000; i.isInstrument = true; i.numInputs = 0; i.numOutputs = 2;
         i.tailSamples = 44100 * 4;
         return i;
@@ -261,7 +261,7 @@ public:
         const int model = mpc::clamp(getInt(kModel), 0, 6);
         switch (index)
         {
-            case kInfo: out = std::string("MELT SOLO  -  ") + kModelNames[model]; return true;
+            case kInfo: out = std::string("HOLY TRINITY  -  ") + kModelNames[model]; return true;
             case kP1Name: case kP2Name: case kP3Name: case kP4Name: out = kPNames[model][index - kP1Name]; return true;
             case kP1: case kP2: case kP3: case kP4:
                 if (model == M_VPM && index == kP1) { std::snprintf(b, sizeof b, "x%.2f", vpmRatio(plain / 100.0f)); out = b; return true; }
@@ -802,4 +802,4 @@ private:
 
 } // namespace
 
-MPC_PLUGIN_ENTRY(MeltSolo)
+MPC_PLUGIN_ENTRY(HolyTrinity)

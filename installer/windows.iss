@@ -30,8 +30,8 @@ Name: "aax"; Description: "AAX (Pro Tools)"; Types: full
 Source: "..\build\MeltChannel_artefacts\Release\VST3\Melt Channel.vst3\*"; DestDir: "{commoncf64}\VST3\Melt Channel.vst3"; Components: vst3; Flags: recursesubdirs ignoreversion
 Source: "..\build\MeltStutter_artefacts\Release\VST3\Melt Stutter.vst3\*"; DestDir: "{commoncf64}\VST3\Melt Stutter.vst3"; Components: vst3; Flags: recursesubdirs ignoreversion
 Source: "..\build\MeltDeck_artefacts\Release\VST3\Melt Deck.vst3\*"; DestDir: "{commoncf64}\VST3\Melt Deck.vst3"; Components: vst3; Flags: recursesubdirs ignoreversion
-Source: "..\build\MeltSolo_artefacts\Release\VST3\Melt Solo.vst3\*"; DestDir: "{commoncf64}\VST3\Melt Solo.vst3"; Components: vst3; Flags: recursesubdirs ignoreversion
+Source: "..\build\HolyTrinity_artefacts\Release\VST3\Holy Trinity.vst3\*"; DestDir: "{commoncf64}\VST3\Holy Trinity.vst3"; Components: vst3; Flags: recursesubdirs ignoreversion
 Source: "..\build\MeltChannel_artefacts\Release\AAX\Melt Channel.aaxplugin\*"; DestDir: "{commoncf64}\Avid\Audio\Plug-Ins\Melt Channel.aaxplugin"; Components: aax; Flags: recursesubdirs ignoreversion
 Source: "..\build\MeltStutter_artefacts\Release\AAX\Melt Stutter.aaxplugin\*"; DestDir: "{commoncf64}\Avid\Audio\Plug-Ins\Melt Stutter.aaxplugin"; Components: aax; Flags: recursesubdirs ignoreversion
 Source: "..\build\MeltDeck_artefacts\Release\AAX\Melt Deck.aaxplugin\*"; DestDir: "{commoncf64}\Avid\Audio\Plug-Ins\Melt Deck.aaxplugin"; Components: aax; Flags: recursesubdirs ignoreversion
-Source: "..\build\MeltSolo_artefacts\Release\AAX\Melt Solo.aaxplugin\*"; DestDir: "{commoncf64}\Avid\Audio\Plug-Ins\Melt Solo.aaxplugin"; Components: aax; Flags: recursesubdirs ignoreversion
+Source: "..\build\HolyTrinity_artefacts\Release\AAX\Holy Trinity.aaxplugin\*"; DestDir: "{commoncf64}\Avid\Audio\Plug-Ins\Holy Trinity.aaxplugin"; Components: aax; Flags: recursesubdirs ignoreversion

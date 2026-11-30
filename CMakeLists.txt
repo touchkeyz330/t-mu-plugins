@@ -86,14 +86,14 @@ tmu_plugin(MeltStutter NAME "Melt Stutter" CODE Mst1 DIR "${CMAKE_SOURCE_DIR}/pl
 tmu_plugin(MeltDeck NAME "Melt Deck" CODE Mdk1 INSTRUMENT DIR "${CMAKE_SOURCE_DIR}/plugins/MeltDeck"
     AAX_CAT AAX_ePlugInCategory_SWGenerators VST3_CAT "Instrument|Sampler"
     SOURCES plugins/MeltDeck/MeltDeck.cpp)
-tmu_plugin(MeltSolo NAME "Melt Solo" CODE Mso1 INSTRUMENT DIR "${CMAKE_SOURCE_DIR}/plugins/MeltSolo"
+tmu_plugin(HolyTrinity NAME "Holy Trinity" CODE Hty1 INSTRUMENT DIR "${CMAKE_SOURCE_DIR}/plugins/HolyTrinity"
     AAX_CAT AAX_ePlugInCategory_SWGenerators VST3_CAT "Instrument|Synth"
-    SOURCES plugins/MeltSolo/MeltSolo.cpp)
+    SOURCES plugins/HolyTrinity/HolyTrinity.cpp)
 
 # ---- test harness (developer use: -DTMU_TESTS=ON)
 option(TMU_TESTS "Build the test programs" OFF)
 if(TMU_TESTS)
-    foreach(t MeltChannel MeltStutter MeltDeck MeltSolo)
+    foreach(t MeltChannel MeltStutter MeltDeck HolyTrinity)
         juce_add_console_app(tmu_test_${t} PRODUCT_NAME "tmu_test_${t}")
         get_target_property(src ${t} SOURCES)
         list(FILTER src INCLUDE REGEX "plugins/")
