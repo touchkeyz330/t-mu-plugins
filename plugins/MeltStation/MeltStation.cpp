@@ -64,6 +64,7 @@ enum
     kKeyA, kKeyZ = kKeyA + 25, kKeySpace, kKeyBack, kKeyClear, kSearchDisp,
     kFavBtn, kFavOnly, kFavLight, kPageUp, kPageDown,
     kFxType, kFxOn = kFxType + 4, kFxK = kFxOn + 4, kFxName = kFxK + 12, kFxReset = kFxName + 12,
+    kCatPage, kMore, kCat2,
     kNumParams
 };
 constexpr int kRows = 8;
@@ -119,14 +120,33 @@ const std::vector<Patch>& patches()
     };
     return list;
 }
-std::vector<int> filterList(int cat, uint64_t favs, bool favOnly, const std::string& search)
+// the second row of categories ("MORE"): tags worked out from each patch's own settings
+enum { T_SAMPLED, T_SYNTH, T_MONO, T_MOVING, T_SPACIOUS, T_DARK, T_BRIGHT, T_FAVS };
+inline float patchVal(const Patch& p, int prm, float def) { for (const PV& v : p.vals) if (v.p == prm) return v.v; return def; }
+inline bool hasTag(const Patch& p, int tag, bool fav)
+{
+    const bool sampled = p.inst[0] != 0 && patchVal(p, kMorph, 0.0f) < 70.0f;
+    switch (tag)
+    {
+        case T_SAMPLED:  return sampled;
+        case T_SYNTH:    return !sampled;
+        case T_MONO:     return patchVal(p, kPlayMode, 0.0f) >= 1.0f;
+        case T_MOVING:   return patchVal(p, kL1Pitch, 0) + patchVal(p, kL1Cut, 0) + patchVal(p, kL1Morph, 0) + patchVal(p, kL1Amp, 0) > 0.0f;
+        case T_SPACIOUS: return patchVal(p, kRevMix, 0) + patchVal(p, kDlyMix, 0) >= 40.0f;
+        case T_DARK:     return patchVal(p, kCut, 75.0f) <= 46.0f;
+        case T_BRIGHT:   return patchVal(p, kCut, 75.0f) >= 80.0f;
+        default:         return fav;
+    }
+}
+std::vector<int> filterList(int cat, uint64_t favs, bool favOnly, const std::string& search, int page = 0, int tag = 0)
 {
     std::vector<int> out;
     const auto& list = patches();
     std::string q; for (char ch : search) q += (char)std::tolower((unsigned char)ch);
     for (int i = 0; i < (int)list.size(); ++i)
     {
-        if (cat != 0 && list[(size_t)i].cat != cat) continue;
+        if (page == 0 && cat != 0 && list[(size_t)i].cat != cat) continue;
+        if (page == 1 && (i == 0 || !hasTag(list[(size_t)i], tag, (favs >> i & 1u) != 0))) continue;
         if (favOnly && !(favs >> i & 1u)) continue;
         if (!q.empty())
         {
@@ -286,6 +306,9 @@ public:
         for (int k = 0; k < 12; ++k) { char id[16], nm[24]; std::snprintf(id, sizeof id, "fx%dk%d", k / 3 + 1, k % 3 + 1); std::snprintf(nm, sizeof nm, "FX %d Knob %d", k / 3 + 1, k % 3 + 1); addParam(floatParam(id, nm, 0, 100, 0, "", 0)); }
         for (int k = 0; k < 12; ++k) { char id[16], nm[24]; std::snprintf(id, sizeof id, "fx%dn%d", k / 3 + 1, k % 3 + 1); std::snprintf(nm, sizeof nm, "FX %d Name %d", k / 3 + 1, k % 3 + 1); addParam(intParam(id, nm, 0, 1000, 0)); }
         addParam(intParam("fxreset", "Reset All FX", 0, 1, 0));
+        addParam(choiceParam("catpage", "Category Page", { "Main", "More" }, 0));
+        addParam(intParam("more", "More Categories", 0, 1, 0));
+        addParam(choiceParam("cat2", "Smart Filter", { "Sampled", "Synth", "Mono", "Moving", "Spacious", "Dark", "Bright", "Favorites" }, 0));
         for (auto& f : notify_) f.store(0);
         for (auto& b : btnState_) b = false;
         {
@@ -339,7 +362,7 @@ public:
             }
             case kD3: { std::lock_guard<std::mutex> g(msgMu_); out = msg_; return true; }
             case kSearchDisp: { const std::string q = searchText(); out = q.empty() ? "type to search ..." : q + "_"; return true; }
-            case kFavLight: case kFavBtn: case kPageUp: case kPageDown: case kFxReset: case kKeySpace: case kKeyBack: case kKeyClear: out = ""; return true;
+            case kFavLight: case kFavBtn: case kPageUp: case kPageDown: case kFxReset: case kKeySpace: case kKeyBack: case kKeyClear: case kMore: out = ""; return true;
             case kInst: out = instName((int)std::lround(plain)); return true;
             case kVolume: std::snprintf(b, sizeof b, "%+.1f dB", plain); out = b; return true;
             case kSmpTune: std::snprintf(b, sizeof b, "%+d st", (int)std::lround(plain)); out = b; return true;
@@ -649,10 +672,14 @@ private:
     bool isButton(int i) const
     {
         return i == kPrev || i == kNext || i == kPreview || i == kInstPrev || i == kInstNext || (i >= kRowBtn1 && i <= kRowBtn8)
-            || (i >= kKeyA && i <= kKeyClear) || i == kFavBtn || i == kPageUp || i == kPageDown || i == kFxReset;
+            || (i >= kKeyA && i <= kKeyClear) || i == kFavBtn || i == kPageUp || i == kPageDown || i == kFxReset || i == kMore;
     }
     std::string searchText() const { const int n = std::min(24, searchLen_.load()); return std::string(search_, (size_t)std::max(0, n)); }
-    std::vector<int> filtered() { return filterList(mpc::clamp(getInt(kCat), 0, kNumCats - 1), fav_.load(), getInt(kFavOnly) == 1, searchText()); }
+    std::vector<int> filtered()
+    {
+        return filterList(mpc::clamp(getInt(kCat), 0, kNumCats - 1), fav_.load(), getInt(kFavOnly) == 1, searchText(),
+                          getInt(kCatPage) == 1 ? 1 : 0, mpc::clamp(getInt(kCat2), 0, 7));
+    }
 
     // ------------------------------------------------------------------ MIDI and voices
     void midi(const mpc::MidiEvent& e)
@@ -790,12 +817,12 @@ private:
     {
         if (stateLoaded_.exchange(false))
         {
-            lastPatch_ = getInt(kPatch); lastCat_ = getInt(kCat);
+            lastPatch_ = getInt(kPatch); lastFavOnly_ = getInt(kFavOnly); lastCat_ = getInt(kCatPage) == 1 ? 100 + getInt(kCat2) : getInt(kCat);
             for (int sl = 0; sl < 4; ++sl) lastFxType_[sl] = getInt(kFxType + sl);
             for (int i = 0; i < kNumParams; ++i) if (isButton(i)) btnState_[i] = getInt(i) != 0;
             return;                             // the screen reads its text fresh: nothing to refresh
         }
-        if (guard_ > 0) { guard_ -= 0.003f; lastPatch_ = getInt(kPatch); lastCat_ = getInt(kCat); for (int sl = 0; sl < 4; ++sl) lastFxType_[sl] = getInt(kFxType + sl); for (int i = 0; i < kNumParams; ++i) if (isButton(i)) btnState_[i] = getInt(i) != 0; return; }
+        if (guard_ > 0) { guard_ -= 0.003f; lastPatch_ = getInt(kPatch); lastFavOnly_ = getInt(kFavOnly); lastCat_ = getInt(kCatPage) == 1 ? 100 + getInt(kCat2) : getInt(kCat); for (int sl = 0; sl < 4; ++sl) lastFxType_[sl] = getInt(kFxType + sl); for (int i = 0; i < kNumParams; ++i) if (isButton(i)) btnState_[i] = getInt(i) != 0; return; }
         const int cat = mpc::clamp(getInt(kCat), 0, kNumCats - 1);
         // search keyboard
         bool searchChanged = false;
@@ -811,8 +838,10 @@ private:
         }
         if (getInt(kFavOnly) != lastFavOnly_) { lastFavOnly_ = getInt(kFavOnly); searchChanged = true; }
         if (searchChanged) { writeNorm(kScroll, 0.0f); bumpRows(); bump(kSearchDisp); }
+        if (pressed(kMore)) writeNorm(kCatPage, getInt(kCatPage) == 1 ? 0.0f : 1.0f);
+        const int catKey = getInt(kCatPage) == 1 ? 100 + getInt(kCat2) : cat;
         const auto f = filtered();
-        if (cat != lastCat_) { lastCat_ = cat; writeNorm(kScroll, 0.0f); bumpRows(); }
+        if (catKey != lastCat_) { lastCat_ = catKey; writeNorm(kScroll, 0.0f); bumpRows(); }
         if (pressed(kPageUp)) writeNorm(kScroll, param(kScroll).toNormalised((float)std::max(0, getInt(kScroll) - kRows)));
         if (pressed(kPageDown)) writeNorm(kScroll, param(kScroll).toNormalised((float)std::min(std::max(0, (int)f.size() - kRows), getInt(kScroll) + kRows)));
         // FX rack: a new effect type starts from its own sensible knob settings

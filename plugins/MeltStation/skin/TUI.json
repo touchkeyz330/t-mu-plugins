@@ -1487,7 +1487,7 @@
      "showWhenDataModelInvalid": "Show",
      "whenVisible": "WhenFocussed",
      "boundsType": "Absolute",
-     "bounds": "0 0 1244 40"
+     "bounds": "0 0 1110 40"
     }
    },
    {
@@ -1516,7 +1516,170 @@
      "showWhenDataModelInvalid": "Show",
      "whenVisible": "Always",
      "boundsType": "Absolute",
-     "bounds": "0 0 1244 40"
+     "bounds": "0 0 1110 40"
+    }
+   }
+  ]
+ }
+},
+{
+ "key": "cats2",
+ "value": {
+  "version": 2,
+  "actions": [
+   {
+    "version": 1,
+    "onAction": "Mouse Down",
+    "handler": "Q-Link",
+    "handleName": "Data",
+    "additionalData": ""
+   },
+   {
+    "version": 1,
+    "onAction": "Double Click",
+    "handler": "Show Overlay",
+    "handleName": "Data",
+    "additionalData": "menu overlay"
+   },
+   {
+    "version": 1,
+    "onAction": "Enter Pressed",
+    "handler": "Show Overlay",
+    "handleName": "Data",
+    "additionalData": "menu overlay"
+   }
+  ],
+  "backgroundData": {
+   "version": 1,
+   "focussed": {
+    "version": 1,
+    "colour": "0",
+    "image": ""
+   },
+   "unfocussed": {
+    "version": 1,
+    "colour": "0",
+    "image": ""
+   }
+  },
+  "ignoreMousePresses": false,
+  "disableCoarseDataWheel": false,
+  "componentsData": [
+   {
+    "version": 2,
+    "componentData": {
+     "version": 1,
+     "name": "focus",
+     "type": "Focus",
+     "data": {
+      "version": 1,
+      "backgroundColour": "14ffffff",
+      "outlineColour": "ffff9628",
+      "backgroundInset": 2.0,
+      "outlineThickness": 2.0
+     }
+    },
+    "handle remapping": {
+     "version": 1,
+     "map": []
+    },
+    "bounds": {
+     "version": 1,
+     "acceptsHWFocus": "No",
+     "showWhenDataModelInvalid": "Show",
+     "whenVisible": "WhenFocussed",
+     "boundsType": "Absolute",
+     "bounds": "0 0 1110 40"
+    }
+   },
+   {
+    "version": 2,
+    "componentData": {
+     "version": 1,
+     "name": "knob",
+     "type": "Knob",
+     "data": {
+      "version": 3,
+      "knobType": "FilmStrip",
+      "filmStrip": "cats2.png",
+      "numFrames": 8,
+      "invert": false,
+      "dragOrientation": "Horizontal",
+      "handleName": "Data"
+     }
+    },
+    "handle remapping": {
+     "version": 1,
+     "map": []
+    },
+    "bounds": {
+     "version": 1,
+     "acceptsHWFocus": "No",
+     "showWhenDataModelInvalid": "Show",
+     "whenVisible": "Always",
+     "boundsType": "Absolute",
+     "bounds": "0 0 1110 40"
+    }
+   }
+  ]
+ }
+},
+{
+ "key": "bmore",
+ "value": {
+  "version": 2,
+  "actions": [
+   {
+    "version": 1,
+    "onAction": "Mouse Down",
+    "handler": "Q-Link",
+    "handleName": "Data",
+    "additionalData": ""
+   }
+  ],
+  "backgroundData": {
+   "version": 1,
+   "focussed": {
+    "version": 1,
+    "colour": "0",
+    "image": ""
+   },
+   "unfocussed": {
+    "version": 1,
+    "colour": "0",
+    "image": ""
+   }
+  },
+  "ignoreMousePresses": false,
+  "disableCoarseDataWheel": false,
+  "componentsData": [
+   {
+    "version": 2,
+    "componentData": {
+     "version": 1,
+     "name": "button",
+     "type": "Button",
+     "data": {
+      "version": 2,
+      "onImage": "btn_more_on.png",
+      "offImage": "btn_more_off.png",
+      "buttonId": 1,
+      "numButtonsInGroup": 1,
+      "handleName": "Data",
+      "gestureBehaviour": "Instant"
+     }
+    },
+    "handle remapping": {
+     "version": 1,
+     "map": []
+    },
+    "bounds": {
+     "version": 1,
+     "acceptsHWFocus": "No",
+     "showWhenDataModelInvalid": "Show",
+     "whenVisible": "Always",
+     "boundsType": "Absolute",
+     "bounds": "0 0 128 40"
     }
    }
   ]
@@ -3323,6 +3486,26 @@
   ]
  },
  {
+  "key": "Parameter 149",
+  "value": [
+   "Main",
+   "More"
+  ]
+ },
+ {
+  "key": "Parameter 151",
+  "value": [
+   "Sampled",
+   "Synth",
+   "Mono",
+   "Moving",
+   "Spacious",
+   "Dark",
+   "Bright",
+   "Favorites"
+  ]
+ },
+ {
   "key": "Parameter 55",
   "value": [
    "Off",
@@ -3412,12 +3595,12 @@
     "focussed": {
      "version": 1,
      "colour": "ff1c1c20",
-     "image": "lux_play.png"
+     "image": "cf_play.png"
     },
     "unfocussed": {
      "version": 1,
      "colour": "ff1c1c20",
-     "image": "lux_play.png"
+     "image": "cf_play.png"
     }
    },
    "ignoreMousePresses": false,
@@ -5006,12 +5189,12 @@
     "focussed": {
      "version": 1,
      "colour": "ff1c1c20",
-     "image": "lux_library.png"
+     "image": "cf_library.png"
     },
     "unfocussed": {
      "version": 1,
      "colour": "ff1c1c20",
-     "image": "lux_library.png"
+     "image": "cf_library.png"
     }
    },
    "ignoreMousePresses": false,
@@ -5271,12 +5454,76 @@
       ]
      },
      "bounds": {
+      "version": 2,
+      "acceptsHWFocus": "Yes",
+      "showWhenDataModelInvalid": "Hide",
+      "whenVisible": "Always",
+      "boundsType": "Absolute",
+      "bounds": "18 76 1110 40",
+      "additionalInvalidatingHandles": [
+       "IndexedEnabling/0/2/Parameter 149"
+      ]
+     }
+    },
+    {
+     "version": 2,
+     "componentData": {
+      "version": 1,
+      "name": "c151",
+      "type": "cats2",
+      "data": {
+       "version": 1,
+       "handleName": "Data"
+      }
+     },
+     "handle remapping": {
+      "version": 1,
+      "map": [
+       {
+        "key": "Data",
+        "value": "Parameter 151"
+       }
+      ]
+     },
+     "bounds": {
+      "version": 2,
+      "acceptsHWFocus": "Yes",
+      "showWhenDataModelInvalid": "Hide",
+      "whenVisible": "Always",
+      "boundsType": "Absolute",
+      "bounds": "18 76 1110 40",
+      "additionalInvalidatingHandles": [
+       "IndexedEnabling/1/2/Parameter 149"
+      ]
+     }
+    },
+    {
+     "version": 2,
+     "componentData": {
+      "version": 1,
+      "name": "b149_1134",
+      "type": "bmore",
+      "data": {
+       "version": 1,
+       "handleName": "Data"
+      }
+     },
+     "handle remapping": {
+      "version": 1,
+      "map": [
+       {
+        "key": "Data",
+        "value": "Parameter 149"
+       }
+      ]
+     },
+     "bounds": {
       "version": 1,
       "acceptsHWFocus": "Yes",
       "showWhenDataModelInvalid": "Hide",
       "whenVisible": "Always",
       "boundsType": "Absolute",
-      "bounds": "18 76 1244 40"
+      "bounds": "1134 76 128 40"
      }
     },
     {
@@ -6988,12 +7235,12 @@
     "focussed": {
      "version": 1,
      "colour": "ff1c1c20",
-     "image": "lux_fxrack.png"
+     "image": "cf_fxrack.png"
     },
     "unfocussed": {
      "version": 1,
      "colour": "ff1c1c20",
-     "image": "lux_fxrack.png"
+     "image": "cf_fxrack.png"
     }
    },
    "ignoreMousePresses": false,
@@ -9397,12 +9644,12 @@
     "focussed": {
      "version": 1,
      "colour": "ff1c1c20",
-     "image": "lux_edit.png"
+     "image": "cf_edit.png"
     },
     "unfocussed": {
      "version": 1,
      "colour": "ff1c1c20",
-     "image": "lux_edit.png"
+     "image": "cf_edit.png"
     }
    },
    "ignoreMousePresses": false,
