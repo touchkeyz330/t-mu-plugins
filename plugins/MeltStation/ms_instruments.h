@@ -267,6 +267,10 @@ inline bool loadSfz(const std::string& file, Instrument& inst, std::string& err)
     return true;
 }
 
+} // namespace ms
+#include "ms_formats.h"
+namespace ms {
+
 // ------------------------------------------------------------------ a folder of WAVs
 inline bool loadWavFolder(const std::string& dir, Instrument& inst, std::string& err)
 {
@@ -274,7 +278,7 @@ inline bool loadWavFolder(const std::string& dir, Instrument& inst, std::string&
     std::vector<F> files;
     for (const std::string& n : listDir(dir, false))
         if (endsWith(n, ".wav")) files.push_back({ dir + "/" + n, keyFromName(n.substr(0, n.size() - 4)) });
-    if (files.empty()) { err = "no .wav or .sfz inside"; return false; }
+    if (files.empty()) { err = "no instrument files inside"; return false; }
     if (files.size() > 128) files.resize(128);
     const bool named = std::all_of(files.begin(), files.end(), [](const F& f) { return f.root >= 0; });
     if (!named)
@@ -289,6 +293,15 @@ inline bool loadWavFolder(const std::string& dir, Instrument& inst, std::string&
         Region r;
         r.buf = (int)inst.bufs.size();
         r.root = files[k].root;
+        std::vector<uint8_t> bytes;
+        if (readFile(files[k].path, bytes))
+        {
+            const SmplInfo si = readSmpl(bytes);
+            if (si.root >= 0) r.root = si.root;                                       // the WAV's own root is the surest
+            else if (named) r.root = fixOctave(mono, rate, r.root);                    // note name: check its octave
+            r.loopStart = si.loopStart; r.loopEnd = si.loopEnd;
+            if (r.loopStart < 0 || r.loopEnd <= r.loopStart + 8 || r.loopEnd >= (long)mono.size()) r.loopStart = r.loopEnd = -1;
+        }
         inst.bufs.push_back(std::move(mono)); inst.rates.push_back(rate);
         inst.regions.push_back(r);
     }
@@ -538,28 +551,62 @@ inline Instrument makeBuiltIn(int which)
 }
 
 // ------------------------------------------------------------------ the list of instruments
-struct Entry { std::string name, path; int builtIn = -1; bool sfz = false; };
+enum Kind { K_BUILTIN, K_SFZ, K_WAVS, K_SF2, K_XPM, K_DSP };
+struct Entry { std::string name, path; int builtIn = -1; bool sfz = false; int kind = K_BUILTIN, preset = 0; };
+
+// one folder (or the root itself): an .sfz, .dspreset or .xpm program, SoundFont presets, or WAVs
+inline void scanFolder(const std::string& dir, const std::string& label, std::vector<Entry>& out, bool wavsToo)
+{
+    static std::map<std::string, std::vector<std::string>> sf2Cache;     // SoundFont preset names, read once per file
+    const auto files = listDir(dir, false);
+    bool program = false;
+    for (const std::string& f : files)
+    {
+        Entry e;
+        const std::string stem = f.substr(0, f.find_last_of('.'));
+        if (endsWith(f, ".sfz")) { e.kind = K_SFZ; e.sfz = true; }
+        else if (endsWith(f, ".dspreset")) e.kind = K_DSP;
+        else if (endsWith(f, ".xpm")) e.kind = K_XPM;
+        else if (endsWith(f, ".sf2"))
+        {
+            const std::string path = dir + "/" + f;
+            auto it = sf2Cache.find(path);
+            if (it == sf2Cache.end()) it = sf2Cache.emplace(path, sf2::presetNames(path)).first;
+            for (int k = 0; k < (int)it->second.size(); ++k)
+            {
+                Entry pe; pe.kind = K_SF2; pe.path = path; pe.preset = k;
+                pe.name = stem + ": " + it->second[(size_t)k];
+                out.push_back(pe);
+                if (out.size() >= 1000) return;
+            }
+            program = true;
+            continue;
+        }
+        else continue;
+        e.path = dir + "/" + f;
+        e.name = label.empty() ? stem : (files.size() > 1 && (stem != label) ? label + ": " + stem : label);
+        out.push_back(e);
+        program = true;
+        if (out.size() >= 1000) return;
+    }
+    if (!program && wavsToo)
+        for (const std::string& f : files)
+            if (endsWith(f, ".wav")) { Entry e; e.kind = K_WAVS; e.path = dir; e.name = label; out.push_back(e); break; }
+}
 
 inline std::vector<Entry> scanInstruments(const std::vector<std::string>& roots)
 {
     std::vector<Entry> out;
     for (int b = 0; b < B_COUNT; ++b) { Entry e; e.name = builtInName(b); e.builtIn = b; out.push_back(e); }
     for (const std::string& root : roots)
+    {
+        scanFolder(root, "", out, false);                                  // files right in the folder
         for (const std::string& d : listDir(root, true))
         {
-            const std::string dir = root + "/" + d;
-            Entry e; e.name = d; e.path = dir;
-            for (const std::string& f : listDir(dir, false))
-                if (endsWith(f, ".sfz")) { e.path = dir + "/" + f; e.sfz = true; break; }
-            if (!e.sfz)
-            {
-                bool any = false;
-                for (const std::string& f : listDir(dir, false)) if (endsWith(f, ".wav")) { any = true; break; }
-                if (!any) continue;
-            }
-            out.push_back(e);
-            if (out.size() >= 250) return out;
+            scanFolder(root + "/" + d, d, out, true);
+            if (out.size() >= 1000) return out;
         }
+    }
     return out;
 }
 
@@ -568,7 +615,14 @@ inline bool loadEntry(const Entry& e, Instrument& inst, std::string& err)
     if (e.builtIn >= 0) { inst = makeBuiltIn(e.builtIn); return true; }
     inst = Instrument();
     inst.name = e.name;
-    return e.sfz ? loadSfz(e.path, inst, err) : loadWavFolder(e.path, inst, err);
+    switch (e.kind)
+    {
+        case K_SFZ: return loadSfz(e.path, inst, err);
+        case K_SF2: return sf2::load(e.path, e.preset, inst, err);
+        case K_XPM: return loadXpm(e.path, inst, err);
+        case K_DSP: return loadDsPreset(e.path, inst, err);
+        default:    return loadWavFolder(e.path, inst, err);
+    }
 }
 
 } // namespace ms

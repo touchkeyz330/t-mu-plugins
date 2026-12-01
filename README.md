@@ -10,7 +10,7 @@ engines and screens as the MPC versions.
 | **Melt Stutter** | effect | Capture a vocal word and stutter it in time, with chorus, phone and backverb. **Drag the SAVE WAV button straight into your DAW.** |
 | **Melt Deck** | instrument | 1 or 2 DJ decks: sync, loops, hot cues, scratch jog, FX pads, browser for your MP3/WAV files |
 | **Holy Trinity** | instrument | Mono physical-modeling lead and bass synth: 7 oscillator models (Standard, Comb, VPM, Mod, Brass, Reed, Pluck), 2 filters, ribbon, glide, drive, chorus, delay, reverb |
-| **Melt Station** | instrument | Sample + synth workstation: multisamples (built-in, or your own SFZ / WAV folders) morphing into a sine-to-pulse oscillator, filter, envelopes, LFO, effects, 4 macros, a patch browser with one-tap preview |
+| **Melt Station** | instrument | Sample + synth workstation: multisamples (built-in, or your own SoundFont 2, MPC .xpm, SFZ, DecentSampler or WAV folders) morphing into a sine-to-pulse oscillator, filter, envelopes, LFO, effects, 4 macros, a patch browser with one-tap preview |
 
 ## Download
 

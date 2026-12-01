@@ -192,7 +192,7 @@ public:
         addParam(floatParam("m2", "Morph Macro", 0, 100, 50, "", 0));
         addParam(floatParam("m3", "Motion", 0, 100, 50, "", 0));
         addParam(floatParam("m4", "Space", 0, 100, 50, "", 0));
-        addParam(intParam("inst", "Instrument", 0, 249, 0));
+        addParam(intParam("inst", "Instrument", 0, 999, 0));
         addParam(floatParam("smplevel", "Sample Level", 0, 100, 85, "", 0));
         addParam(intParam("smptune", "Sample Tune", -24, 24, 0));
         addParam(floatParam("smpstart", "Sample Start", 0, 100, 0, "%", 0));
