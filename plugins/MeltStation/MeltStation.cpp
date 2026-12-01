@@ -28,6 +28,7 @@
 #include "dsp/svf.h"
 #include "dsp/adsr.h"
 #include "ms_instruments.h"
+#include "ms_fx.h"
 
 #include <algorithm>
 #include <atomic>
@@ -59,6 +60,10 @@ enum
     kCat, kPrev, kNext, kPreview, kAutoPrev, kPrevStyle, kInstPrev, kInstNext, kScroll,
     kRow1, kRow8 = kRow1 + 7, kRowBtn1, kRowBtn8 = kRowBtn1 + 7,
     kD1, kD2, kD3, kMeter, kNoteLight,
+    // added later (always append): library search, favourites, paging, FX rack
+    kKeyA, kKeyZ = kKeyA + 25, kKeySpace, kKeyBack, kKeyClear, kSearchDisp,
+    kFavBtn, kFavOnly, kFavLight, kPageUp, kPageDown,
+    kFxType, kFxOn = kFxType + 4, kFxK = kFxOn + 4, kFxName = kFxK + 12, kFxReset = kFxName + 12,
     kNumParams
 };
 constexpr int kRows = 8;
@@ -114,11 +119,22 @@ const std::vector<Patch>& patches()
     };
     return list;
 }
-std::vector<int> filtered(int cat)
+std::vector<int> filterList(int cat, uint64_t favs, bool favOnly, const std::string& search)
 {
     std::vector<int> out;
     const auto& list = patches();
-    for (int i = 0; i < (int)list.size(); ++i) if (cat == 0 || list[(size_t)i].cat == cat) out.push_back(i);
+    std::string q; for (char ch : search) q += (char)std::tolower((unsigned char)ch);
+    for (int i = 0; i < (int)list.size(); ++i)
+    {
+        if (cat != 0 && list[(size_t)i].cat != cat) continue;
+        if (favOnly && !(favs >> i & 1u)) continue;
+        if (!q.empty())
+        {
+            std::string n = list[(size_t)i].name; for (char& ch : n) ch = (char)std::tolower((unsigned char)ch);
+            if (n.find(q) == std::string::npos) continue;
+        }
+        out.push_back(i);
+    }
     return out;
 }
 
@@ -252,6 +268,24 @@ public:
         addParam(intParam("d3", "Display 3", 0, 1000, 0));
         addParam(floatParam("meter", "Meter", 0, 1, 0, "", 2));
         addParam(intParam("notelight", "Note Light", 0, 1, 0));
+        for (int k = 0; k < 26; ++k) { char id[16], nm[16]; std::snprintf(id, sizeof id, "key%c", 'a' + k); std::snprintf(nm, sizeof nm, "Key %c", 'A' + k); addParam(intParam(id, nm, 0, 1, 0)); }
+        addParam(intParam("keyspace", "Key Space", 0, 1, 0));
+        addParam(intParam("keyback", "Key Back", 0, 1, 0));
+        addParam(intParam("keyclear", "Key Clear", 0, 1, 0));
+        addParam(intParam("searchdisp", "Search", 0, 1000, 0));
+        addParam(intParam("favbtn", "Favourite", 0, 1, 0));
+        addParam(choiceParam("favonly", "Favorites Only", { "Off", "On" }, 0));
+        addParam(intParam("favlight", "Favorite Light", 0, 1, 0));
+        addParam(intParam("pageup", "Page Up", 0, 1, 0));
+        addParam(intParam("pagedown", "Page Down", 0, 1, 0));
+        {
+            std::vector<std::string> t; for (int k = 0; k < msfx::NUM_TYPES; ++k) t.push_back(msfx::typeName(k));
+            for (int k = 0; k < 4; ++k) { char id[16], nm[24]; std::snprintf(id, sizeof id, "fx%dtype", k + 1); std::snprintf(nm, sizeof nm, "FX %d Type", k + 1); addParam(choiceParam(id, nm, t, 0)); }
+        }
+        for (int k = 0; k < 4; ++k) { char id[16], nm[24]; std::snprintf(id, sizeof id, "fx%don", k + 1); std::snprintf(nm, sizeof nm, "FX %d On", k + 1); addParam(choiceParam(id, nm, { "Off", "On" }, 1)); }
+        for (int k = 0; k < 12; ++k) { char id[16], nm[24]; std::snprintf(id, sizeof id, "fx%dk%d", k / 3 + 1, k % 3 + 1); std::snprintf(nm, sizeof nm, "FX %d Knob %d", k / 3 + 1, k % 3 + 1); addParam(floatParam(id, nm, 0, 100, 0, "", 0)); }
+        for (int k = 0; k < 12; ++k) { char id[16], nm[24]; std::snprintf(id, sizeof id, "fx%dn%d", k / 3 + 1, k % 3 + 1); std::snprintf(nm, sizeof nm, "FX %d Name %d", k / 3 + 1, k % 3 + 1); addParam(intParam(id, nm, 0, 1000, 0)); }
+        addParam(intParam("fxreset", "Reset All FX", 0, 1, 0));
         for (auto& f : notify_) f.store(0);
         for (auto& b : btnState_) b = false;
         {
@@ -285,11 +319,11 @@ public:
         char b[96];
         if (index >= kRow1 && index <= kRow8)
         {
-            const auto f = filtered(mpc::clamp(getInt(kCat), 0, kNumCats - 1));
+            const auto f = filtered();
             const int i = getInt(kScroll) + (index - kRow1);
-            if (i < 0 || i >= (int)f.size()) { out = ""; return true; }
+            if (i < 0 || i >= (int)f.size()) { out = (index == kRow1 && f.empty()) ? "   no patches match" : ""; return true; }
             const auto& p = patches()[(size_t)f[(size_t)i]];
-            std::snprintf(b, sizeof b, "%s %2d  %s", f[(size_t)i] == getInt(kPatch) ? ">" : " ", f[(size_t)i], p.name);
+            std::snprintf(b, sizeof b, "%s %2d  %s%s", f[(size_t)i] == getInt(kPatch) ? ">" : " ", f[(size_t)i], p.name, (fav_.load() >> f[(size_t)i] & 1u) ? "   *" : "");
             out = b; return true;
         }
         switch (index)
@@ -304,6 +338,8 @@ public:
                 return true;
             }
             case kD3: { std::lock_guard<std::mutex> g(msgMu_); out = msg_; return true; }
+            case kSearchDisp: { const std::string q = searchText(); out = q.empty() ? "type to search ..." : q + "_"; return true; }
+            case kFavLight: case kFavBtn: case kPageUp: case kPageDown: case kFxReset: case kKeySpace: case kKeyBack: case kKeyClear: out = ""; return true;
             case kInst: out = instName((int)std::lround(plain)); return true;
             case kVolume: std::snprintf(b, sizeof b, "%+.1f dB", plain); out = b; return true;
             case kSmpTune: std::snprintf(b, sizeof b, "%+d st", (int)std::lround(plain)); out = b; return true;
@@ -321,6 +357,9 @@ public:
             case kScroll: case kMeter: case kNoteLight: case kPrev: case kNext: case kPreview: case kInstPrev: case kInstNext: out = ""; return true;
             default:
                 if (index >= kRowBtn1 && index <= kRowBtn8) { out = ""; return true; }
+                if (index >= kKeyA && index <= kKeyZ) { out = ""; return true; }
+                if (index >= kFxName && index < kFxName + 12) { out = msfx::knobName(mpc::clamp(getInt(kFxType + (index - kFxName) / 3), 0, msfx::NUM_TYPES - 1), (index - kFxName) % 3); return true; }
+                if (index >= kFxK && index < kFxK + 12) { out = msfx::valueText(mpc::clamp(getInt(kFxType + (index - kFxK) / 3), 0, msfx::NUM_TYPES - 1), (index - kFxK) % 3, plain); return true; }
                 return false;
         }
     }
@@ -349,6 +388,7 @@ public:
         cho_[0].init((int)(sr * 0.05)); cho_[1].init((int)(sr * 0.05));
         dly_[0].init((int)(sr * 3.2)); dly_[1].init((int)(sr * 3.2));
         verb_.prepare(sr);
+        for (auto& sl : rack_) sl.prepare(sr);
         lastPatch_ = getInt(kPatch);
         guard_ = 0.4f;
         for (int i = 0; i < kNumParams; ++i) if (isButton(i)) btnState_[i] = getInt(i) != 0;
@@ -359,6 +399,7 @@ public:
     {
         for (auto& v : voices_) { v.active = false; v.aEnv.reset(); v.fEnv.reset(); v.filt.reset(); }
         cho_[0].clear(); cho_[1].clear(); dly_[0].clear(); dly_[1].clear(); verb_.clear();
+        for (auto& sl : rack_) sl.clear();
         nHeld_ = 0; prevQ_.clear();
     }
 
@@ -524,8 +565,21 @@ public:
             }
             else { dly_[0].push(0); dly_[1].push(0); }
             if (revMix > 0.001f) { float rl, rr; verb_.run(l, r, revSize, rl, rr); l += rl * revMix * 0.8f; r += rr * revMix * 0.8f; }
-            l = softClip(l * vol); r = softClip(r * vol);
-            if (!std::isfinite(l) || !std::isfinite(r)) { l = r = 0; panic(); }
+            outL[i] = l; outR[i] = r;
+        }
+        // ---- FX rack: four slots in order
+        for (int sl = 0; sl < 4; ++sl)
+        {
+            msfx::Slot& slot = rack_[sl];
+            slot.type = mpc::clamp(getInt(kFxType + sl), 0, msfx::NUM_TYPES - 1);
+            if (slot.type == msfx::EMPTY || getInt(kFxOn + sl) == 0) { if (slot.type != slot.lastType) slot.lastType = -1; continue; }
+            const float k[3] = { get(kFxK + sl * 3), get(kFxK + sl * 3 + 1), get(kFxK + sl * 3 + 2) };
+            slot.run(outL, outR == outL ? fxTmp_ : outR, n, k, bpm_);
+        }
+        for (int i = 0; i < n; ++i)
+        {
+            float l = softClip(outL[i] * vol), r = softClip(outR[i] * vol);
+            if (!std::isfinite(l) || !std::isfinite(r)) { l = r = 0; panic(); for (auto& sl : rack_) sl.clear(); }
             outL[i] = l; outR[i] = r;
             pk = std::max(pk, std::max(std::fabs(l), std::fabs(r)));
         }
@@ -592,7 +646,13 @@ private:
         return list_.empty() ? "-" : "(not found)";
     }
     void setMsg(const std::string& m) { { std::lock_guard<std::mutex> g(msgMu_); msg_ = m; } bump(kD3); }
-    bool isButton(int i) const { return i == kPrev || i == kNext || i == kPreview || i == kInstPrev || i == kInstNext || (i >= kRowBtn1 && i <= kRowBtn8); }
+    bool isButton(int i) const
+    {
+        return i == kPrev || i == kNext || i == kPreview || i == kInstPrev || i == kInstNext || (i >= kRowBtn1 && i <= kRowBtn8)
+            || (i >= kKeyA && i <= kKeyClear) || i == kFavBtn || i == kPageUp || i == kPageDown || i == kFxReset;
+    }
+    std::string searchText() const { const int n = std::min(24, searchLen_.load()); return std::string(search_, (size_t)std::max(0, n)); }
+    std::vector<int> filtered() { return filterList(mpc::clamp(getInt(kCat), 0, kNumCats - 1), fav_.load(), getInt(kFavOnly) == 1, searchText()); }
 
     // ------------------------------------------------------------------ MIDI and voices
     void midi(const mpc::MidiEvent& e)
@@ -731,14 +791,48 @@ private:
         if (stateLoaded_.exchange(false))
         {
             lastPatch_ = getInt(kPatch); lastCat_ = getInt(kCat);
+            for (int sl = 0; sl < 4; ++sl) lastFxType_[sl] = getInt(kFxType + sl);
             for (int i = 0; i < kNumParams; ++i) if (isButton(i)) btnState_[i] = getInt(i) != 0;
-            bumpRows(); bump(kD2);
-            return;
+            return;                             // the screen reads its text fresh: nothing to refresh
         }
-        if (guard_ > 0) { guard_ -= 0.003f; lastPatch_ = getInt(kPatch); lastCat_ = getInt(kCat); for (int i = 0; i < kNumParams; ++i) if (isButton(i)) btnState_[i] = getInt(i) != 0; return; }
+        if (guard_ > 0) { guard_ -= 0.003f; lastPatch_ = getInt(kPatch); lastCat_ = getInt(kCat); for (int sl = 0; sl < 4; ++sl) lastFxType_[sl] = getInt(kFxType + sl); for (int i = 0; i < kNumParams; ++i) if (isButton(i)) btnState_[i] = getInt(i) != 0; return; }
         const int cat = mpc::clamp(getInt(kCat), 0, kNumCats - 1);
-        const auto f = filtered(cat);
+        // search keyboard
+        bool searchChanged = false;
+        for (int k = 0; k < 26; ++k)
+            if (pressed(kKeyA + k)) { const int n = searchLen_.load(); if (n < 24) { search_[n] = (char)('a' + k); searchLen_.store(n + 1); searchChanged = true; } }
+        if (pressed(kKeySpace)) { const int n = searchLen_.load(); if (n > 0 && n < 24 && search_[n - 1] != ' ') { search_[n] = ' '; searchLen_.store(n + 1); searchChanged = true; } }
+        if (pressed(kKeyBack)) { const int n = searchLen_.load(); if (n > 0) { searchLen_.store(n - 1); searchChanged = true; } }
+        if (pressed(kKeyClear) && searchLen_.load() > 0) { searchLen_.store(0); searchChanged = true; }
+        if (pressed(kFavBtn))
+        {
+            const int pi = getInt(kPatch);
+            if (pi >= 0 && pi < 64) { fav_.fetch_xor(1ull << pi); favDirty_.store(true); setMsg(std::string(patches()[(size_t)pi].name) + ((fav_.load() >> pi & 1u) ? "  added to favorites" : "  removed from favorites")); searchChanged = true; }
+        }
+        if (getInt(kFavOnly) != lastFavOnly_) { lastFavOnly_ = getInt(kFavOnly); searchChanged = true; }
+        if (searchChanged) { writeNorm(kScroll, 0.0f); bumpRows(); bump(kSearchDisp); }
+        const auto f = filtered();
         if (cat != lastCat_) { lastCat_ = cat; writeNorm(kScroll, 0.0f); bumpRows(); }
+        if (pressed(kPageUp)) writeNorm(kScroll, param(kScroll).toNormalised((float)std::max(0, getInt(kScroll) - kRows)));
+        if (pressed(kPageDown)) writeNorm(kScroll, param(kScroll).toNormalised((float)std::min(std::max(0, (int)f.size() - kRows), getInt(kScroll) + kRows)));
+        // FX rack: a new effect type starts from its own sensible knob settings
+        if (pressed(kFxReset))
+            for (int sl = 0; sl < 4; ++sl) { writeNorm(kFxType + sl, 0.0f); writeNorm(kFxOn + sl, 1.0f); }
+        for (int sl = 0; sl < 4; ++sl)
+        {
+            const int t = mpc::clamp(getInt(kFxType + sl), 0, msfx::NUM_TYPES - 1);
+            if (t != lastFxType_[sl])
+            {
+                if (lastFxType_[sl] >= 0)
+                    for (int k = 0; k < 3; ++k) writeNorm(kFxK + sl * 3 + k, msfx::knobDefault(t, k) / 100.0f);
+                lastFxType_[sl] = t;
+                for (int k = 0; k < 3; ++k) { bump(kFxName + sl * 3 + k); notify_[kFxK + sl * 3 + k].store(1); }
+            }
+        }
+        {
+            const bool fl = (fav_.load() >> getInt(kPatch) & 1u) != 0;
+            if (fl != lastFavLight_) { lastFavLight_ = fl; writeNorm(kFavLight, fl ? 1.0f : 0.0f); }
+        }
         int pick = -1;
         auto at = [&](int cur) { for (int k = 0; k < (int)f.size(); ++k) if (f[(size_t)k] == cur) return k; return -1; };
         if (pressed(kPrev) && !f.empty()) { const int k = at(getInt(kPatch)); pick = f[(size_t)(k <= 0 ? (int)f.size() - 1 : k - 1)]; }
@@ -847,6 +941,7 @@ private:
         std::string loadedName;
         auto lastScan = std::chrono::steady_clock::now() - std::chrono::seconds(100);
         started_ = std::chrono::steady_clock::now();
+        loadFavourites();
         while (running_.load())
         {
             delete retired_.exchange(nullptr);
@@ -885,10 +980,42 @@ private:
                 loaded = want; loadedName = e.name;
                 bump(kD2);
             }
+            if (favDirty_.exchange(false)) saveFavourites();
             for (int i = 0; i < kNumParams; ++i)
                 if (notify_[i].load(std::memory_order_relaxed) && notify_[i].exchange(0)) notifyHostParameterChanged(i);
             std::this_thread::sleep_for(std::chrono::milliseconds(30));
         }
+    }
+
+    // favourites live in a small text file in the plugin's folder, one patch name per line,
+    // so they follow you from project to project
+    std::string favPath() const { const std::string pf = mpc::pluginFolder(); return (pf.empty() ? std::string(".") : pf) + "/favourites.txt"; }
+    void loadFavourites()
+    {
+        std::vector<uint8_t> bytes;
+        if (!ms::readFile(favPath(), bytes)) return;
+        std::string text(bytes.begin(), bytes.end()), line;
+        uint64_t f = 0;
+        const auto& list = patches();
+        auto take = [&](const std::string& l) { for (int i = 0; i < (int)list.size() && i < 64; ++i) if (l == list[(size_t)i].name) f |= 1ull << i; };
+        for (char ch : text) { if (ch == '\n' || ch == '\r') { if (!line.empty()) take(line); line.clear(); } else line += ch; }
+        if (!line.empty()) take(line);
+        fav_.store(f);
+        if (f) bumpRows();
+    }
+    void saveFavourites()
+    {
+        std::string text;
+        const auto& list = patches();
+        for (int i = 0; i < (int)list.size() && i < 64; ++i) if (fav_.load() >> i & 1u) { text += list[(size_t)i].name; text += "\n"; }
+#if defined(_WIN32)
+        std::FILE* f = _wfopen(std::filesystem::u8path(favPath()).wstring().c_str(), L"wb");
+#else
+        std::FILE* f = std::fopen(favPath().c_str(), "wb");
+#endif
+        if (!f) return;
+        std::fwrite(text.data(), 1, text.size(), f);
+        std::fclose(f);
     }
 
     // ------------------------------------------------------------------ parameter writes / displays
@@ -941,7 +1068,14 @@ private:
     std::vector<ms::Entry> list_;
     std::string msg_;
     std::atomic<int> counter_{0};
-    std::atomic<bool> running_{false}, rescan_{false}, stateLoaded_{false};
+    std::atomic<bool> running_{false}, rescan_{false}, stateLoaded_{false}, favDirty_{false};
+    std::atomic<uint64_t> fav_{0};
+    char search_[25] = {};
+    std::atomic<int> searchLen_{0};
+    int lastFavOnly_ = 0, lastFxType_[4] = { -1, -1, -1, -1 };
+    bool lastFavLight_ = false;
+    msfx::Slot rack_[4];
+    float fxTmp_[4096] = {};
     std::string wantInstName_;
     std::chrono::steady_clock::time_point started_ = std::chrono::steady_clock::now();
     std::atomic<uint8_t> notify_[kNumParams];
