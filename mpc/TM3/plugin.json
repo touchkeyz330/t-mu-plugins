@@ -1,0 +1,17 @@
+{
+  "name": "TM3",
+  "manufacturer": "T-MU",
+  "version": "1.0.0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "TeIw",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Synth",
+  "file32": "VST/tm3-arm32.so",
+  "file64": "VST/tm3-arm64.so",
+  "description": "Multisample + morph workstation: 588 sounds, morph oscillator, filter morph, motion, arpeggiator.",
+  "author": "T-MU",
+  "url": "",
+  "license": "MIT"
+}

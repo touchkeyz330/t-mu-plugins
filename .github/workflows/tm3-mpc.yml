@@ -1,0 +1,42 @@
+name: TM3 MPC build
+
+on:
+  push:
+    branches: [tm3-mpc-build]
+    paths: ['mpc/TM3/src/**', 'mpc/TM3/skins/**', 'mpc/TM3/plugin.json', '.github/workflows/tm3-mpc.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Get Akai's MPC Plugin SDK
+        run: git clone --depth 1 https://github.com/inmusic-software/mpc-plugin-builder-sdk.git sdk
+      - name: Build TM3 with the SDK's own toolchain
+        run: |
+          mkdir -p sdk/plugins/TM3
+          cp -r mpc/TM3/src mpc/TM3/skins mpc/TM3/plugin.json sdk/plugins/TM3/
+          cd sdk
+          python3 tools/build.py plugins/TM3 2>&1 | tee ../build.log
+          ls -la "plugins/TM3/build/T-MU - VST - TM3/VST"
+      - name: Save the MPC libraries in the repository
+        run: |
+          mkdir -p mpc/TM3/dist
+          cp "sdk/plugins/TM3/build/T-MU - VST - TM3/VST/"*.so mpc/TM3/dist/
+          cp build.log mpc/TM3/dist/build.log
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add mpc/TM3/dist
+          git commit -m "TM3: MPC libraries built by the MPC Plugin SDK [skip ci]" || echo "no changes"
+          git push
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TM3-MPC-libraries
+          path: mpc/TM3/dist/
