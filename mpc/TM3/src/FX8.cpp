@@ -660,6 +660,21 @@ public:
     // a small marker in the saved state, so loading can tell the chord-name displays to stay put
     void saveExtraState(std::vector<uint8_t>& out) override { out = {'T', 'M', '3', 1}; }
     void loadExtraState(const uint8_t*, size_t) override { stateLoaded_.store(true); stateBtns_.store(true); }
+    static bool momentary(int i)
+    {
+        return i == kPanic || i == kPrevPatch || i == kNextPatch || (i >= kPad1 && i <= kPad8) ||
+               (i >= kRowBtn1 && i <= kRowBtn8) || i == kPageUp || i == kPageDown ||
+               (i >= kCatBtn1 && i <= kCatBtn8) || i == kCatUp || i == kCatDown || (i >= kKeyA && i <= kKeyClear);
+    }
+    // The MPC can deliver a screen tap's press and its release together, between two process calls,
+    // so process() would only ever see 0. Remember every press here, where the host writes it.
+    void parameterChanged(int index, float plain) override
+    {
+        if (index >= 0 && index < kNumParams && plain >= 0.5f && momentary(index) && !stateBtns_.load())
+            hit_[index].store(true);
+    }
+    std::atomic<bool> hit_[kNumParams] = {};
+    bool takeHit(int i) { return hit_[i].exchange(false); }
 
     bool formatValue(int index, float plain, std::string& out) override
     {
@@ -766,16 +781,19 @@ public:
 
         readParams();
         const bool panic = getBool(kPanic);
-        if (panic != lastPanic_) { lastPanic_ = panic; allOff(true); heldCount_ = 0; arpCount_ = 0; }
+        if (takeHit(kPanic) || (panic && !lastPanic_)) { allOff(true); heldCount_ = 0; arpCount_ = 0; }
+        lastPanic_ = panic;
         {
             // PREV / NEXT patch buttons (wrap around inside the category)
             const bool pv = getBool(kPrevPatch), nx = getBool(kNextPatch);
-            if (stateBtns_.exchange(false)) { lastPrev_ = pv; lastNext_ = nx; }   // a loaded state is not a button press
-            if ((pv && !lastPrev_) || (nx && !lastNext_))
+            if (stateBtns_.exchange(false)) { lastPrev_ = pv; lastNext_ = nx; for (auto& h : hit_) h.store(false); }   // a loaded state is not a button press
+            const bool goPrev = takeHit(kPrevPatch) || (pv && !lastPrev_);
+            const bool goNext = takeHit(kNextPatch) || (nx && !lastNext_);
+            if (goPrev || goNext)
             {
                 const int c = cats_.empty() ? 0 : mpc::clamp(getInt(kCategory), 0, (int)cats_.size() - 1);
                 const int n = cats_.empty() ? 1 : (int)cats_[(size_t)c].patches.size();
-                int cur = getInt(kPatch) + (nx && !lastNext_ ? 1 : -1);
+                int cur = getInt(kPatch) + (goNext ? 1 : -1);
                 if (cur < 1) cur = n;
                 if (cur > n) cur = 1;
                 setNormalised(kPatch, param(kPatch).toNormalised((float)cur));
@@ -1393,7 +1411,7 @@ private:
     mpc::dsp::Biquad eqL_[3], eqR_[3]; float eqSet_[4] = { -999, -999, -999, -999 };
     bool lastPrev_ = false, lastNext_ = false;
     std::atomic<bool> patchNotify_{false}, namesNotify_{false}, stateLoaded_{false};
-    bool padDown_[8] = {}; int padNotes_[8][6] = {}; int padCount_[8] = {};
+    bool padDown_[8] = {}; int padNotes_[8][6] = {}; int padCount_[8] = {}; int padHeld_[8] = {};
     struct Strum { int wait, note, vel, pad; };
     Strum strumQ_[48]; int strumN_ = 0;
     int chordKey_ = -1;
@@ -1474,7 +1492,7 @@ private:
         return t + "  " + std::to_string(cats_[(size_t)c].patches.size());
     }
     bool lastBtn_[kNumParams] = {};
-    bool pressed(int i) { const bool d = getBool(i); const bool e = d && !lastBtn_[i]; lastBtn_[i] = d; return e; }
+    bool pressed(int i) { const bool d = getBool(i); const bool h = takeHit(i); const bool e = h || (d && !lastBtn_[i]); lastBtn_[i] = d; return e; }
     void writeParam(int i, float plain) { setNormalised(i, param(i).toNormalised(plain)); notify_[i].store(true); }
     std::atomic<bool> notify_[kNumParams] = {};
     int browseKey_ = -1;
@@ -1607,11 +1625,16 @@ private:
         const int strum = (int)(get(kStrum) * 0.001f * sr_);
         for (int p = 0; p < 8; ++p)
         {
-            const bool d = getBool(kPad1 + p);
+            const bool tapped = takeHit(kPad1 + p);
+            bool d = getBool(kPad1 + p) || tapped;
+            if (padDown_[p] && tapped && padHeld_[p] > 0) { padHeld_[p] = 0; }   // re-tap while a short tap still rings: restart
+            if (padDown_[p] && !d && padHeld_[p] < (int)(0.12f * sr_)) { padHeld_[p] += frames; continue; }
+            if (padDown_[p]) padHeld_[p] += frames;
             if (d == padDown_[p]) continue;
             padDown_[p] = d;
             if (d)
             {
+                padHeld_[p] = 0;
                 int nt[6], n = 0; chordNotes(p, nt, n);
                 padCount_[p] = n;
                 for (int i = 0; i < n; ++i)
