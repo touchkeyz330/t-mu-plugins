@@ -9,7 +9,7 @@ Installed zig 0.17.1
 
 [1/7] Native build (for host_sim and testing on this computer)
   [native] compiling 1 source file -> build/native/tm3.so
-  [native] ok (4.7 MB, 31.9s)
+  [native] ok (4.8 MB, 35.0s)
 
 [2/7] Parameter dump (host_sim) -> build/params.json
   building host_sim (first use) -> /home/runner/work/t-mu-plugins/t-mu-plugins/sdk/.sdk-tools/host_sim
@@ -17,11 +17,11 @@ Installed zig 0.17.1
 
 [3/7] arm32 build (MPC Live/X/One (32-bit))
   [arm32] compiling 1 source file -> build/T-MU - VST - TM3/VST/tm3-arm32.so
-  [arm32] ok (370 KB, 26.2s)
+  [arm32] ok (373 KB, 28.9s)
 
 [4/7] arm64 build (MPC Live II/One+/Key 61/X SE/3 (64-bit))
   [arm64] compiling 1 source file -> build/T-MU - VST - TM3/VST/tm3-arm64.so
-  [arm64] ok (444 KB, 27.5s)
+  [arm64] ok (446 KB, 31.1s)
 
 [5/7] Assemble output folder: build/T-MU - VST - TM3/
   copied plugin.json
@@ -61,7 +61,7 @@ WARN   Tab "ADSR": Q-Link rectangle 4 sits unevenly around its controls (gaps le
 WARN   Tab "ARP & FX": Q-Link rectangle 1 sits unevenly around its controls (gaps left 22, top 36, right 58, bottom 28 px); give it the same gap on every side
 WARN   Tab "ARP & FX": Q-Link rectangle 2 sits unevenly around its controls (gaps left 22, top 36, right 66, bottom 94 px); give it the same gap on every side
 WARN   Tab "ARP & FX": Q-Link rectangle 4 sits unevenly around its controls (gaps left 124, top 76, right 84, bottom 74 px); give it the same gap on every side
-OK     TUI.json: all parameter handles are within 0..215
+OK     TUI.json: all parameter handles are within 0..218
 OK     TUI.json: image b_ampmode_off.png present
 OK     TUI.json: image b_ampmode_on.png present
 OK     TUI.json: image b_arp_off.png present
@@ -80,6 +80,8 @@ OK     TUI.json: image b_hold_off.png present
 OK     TUI.json: image b_hold_on.png present
 OK     TUI.json: image b_hold_s_off.png present
 OK     TUI.json: image b_hold_s_on.png present
+OK     TUI.json: image b_hwpads_off.png present
+OK     TUI.json: image b_hwpads_on.png present
 OK     TUI.json: image b_kback_off.png present
 OK     TUI.json: image b_kback_on.png present
 OK     TUI.json: image b_kclear_off.png present
@@ -90,6 +92,8 @@ OK     TUI.json: image b_next_off.png present
 OK     TUI.json: image b_next_on.png present
 OK     TUI.json: image b_next_s_off.png present
 OK     TUI.json: image b_next_s_on.png present
+OK     TUI.json: image b_padlearn_off.png present
+OK     TUI.json: image b_padlearn_on.png present
 OK     TUI.json: image b_panic_off.png present
 OK     TUI.json: image b_panic_on.png present
 OK     TUI.json: image b_pdn_off.png present
@@ -332,7 +336,7 @@ Build finished: T-MU - VST - TM3
     plugin.json                              423 B
     version.xml                              152 B
     Plugin Skins/Q-Links.json                4 KB
-    Plugin Skins/TUI.json                    561 KB
+    Plugin Skins/TUI.json                    565 KB
     Plugin Skins/b_ampmode_off.png           3 KB
     Plugin Skins/b_ampmode_on.png            4 KB
     Plugin Skins/b_arp_off.png               3 KB
@@ -351,6 +355,8 @@ Build finished: T-MU - VST - TM3
     Plugin Skins/b_hold_on.png               4 KB
     Plugin Skins/b_hold_s_off.png            2 KB
     Plugin Skins/b_hold_s_on.png             3 KB
+    Plugin Skins/b_hwpads_off.png            2 KB
+    Plugin Skins/b_hwpads_on.png             2 KB
     Plugin Skins/b_kback_off.png             3 KB
     Plugin Skins/b_kback_on.png              4 KB
     Plugin Skins/b_kclear_off.png            3 KB
@@ -361,6 +367,8 @@ Build finished: T-MU - VST - TM3
     Plugin Skins/b_next_on.png               3 KB
     Plugin Skins/b_next_s_off.png            2 KB
     Plugin Skins/b_next_s_on.png             3 KB
+    Plugin Skins/b_padlearn_off.png          1 KB
+    Plugin Skins/b_padlearn_on.png           1 KB
     Plugin Skins/b_panic_off.png             3 KB
     Plugin Skins/b_panic_on.png              3 KB
     Plugin Skins/b_pdn_off.png               4 KB
@@ -596,8 +604,8 @@ Build finished: T-MU - VST - TM3
     Plugin Skins/vfb.png                     162 KB
     Plugin Skins/vfe.png                     199 KB
     Plugin Skins/vfev.png                    194 KB
-    VST/tm3-arm32.so                         370 KB
-    VST/tm3-arm64.so                         444 KB
+    VST/tm3-arm32.so                         373 KB
+    VST/tm3-arm64.so                         446 KB
   Native test build: /home/runner/work/t-mu-plugins/t-mu-plugins/sdk/plugins/TM3/build/native/tm3.so
 
 Next:
