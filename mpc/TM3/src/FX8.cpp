@@ -489,6 +489,7 @@ struct Voice
     uint32_t order = 0;
     int mip = 0; float mipScale = 1.0f;
     float fenv = 0.0f; int fst = 0;                 // filter envelope: 0 attack 1 decay/sustain 2 release
+    float nat = 1.0f, natMul = 1.0f;                // natural decay (pianos, bells, plucks...), per sample
     mpc::dsp::SVF fl, fr;
     bool active() const { return st != Off; }
 };
@@ -1359,6 +1360,21 @@ private:
         }
     }
 
+    // The M3 sounds decay on their own (piano, bells, plucks), but the SF2 zones only carry a loop,
+    // which held a pure looped tone forever: the 'ring'. Fade these like the instrument would,
+    // shorter for higher notes. Sustaining sounds (organs, strings, pads, synths) are left alone.
+    float naturalDecay(int note) const
+    {
+        if (cats_.empty()) return 1.0f;
+        const std::string& c = cats_[(size_t)curCat()].name;
+        float t60 = 0;
+        if (c == "Pianos") t60 = 10.0f; else if (c == "E Pianos") t60 = 8.0f; else if (c == "Synth Pianos") t60 = 7.0f;
+        else if (c == "Bells") t60 = 7.0f; else if (c == "Plucked") t60 = 3.5f; else if (c == "Guitars") t60 = 5.0f;
+        else if (c == "Basses" || c == "Acoustic Basses") t60 = 3.5f; else if (c == "Hits") t60 = 2.5f;
+        if (t60 <= 0) return 1.0f;
+        t60 = mpc::clamp(t60 * std::exp2(-(float)(note - 60) / 30.0f), 0.8f, 25.0f);
+        return std::exp(std::log(0.001f) / (t60 * sr_));
+    }
     void startNote(int note, int vel)
     {
         if (!live_) return;
@@ -1386,6 +1402,7 @@ private:
                 v.mip = m; v.mipScale = 1.0f / (float)(1 << m);
             }
             v.env = 0; v.t = 0;
+            v.nat = 1.0f; v.natMul = naturalDecay(playNote);
             v.st = z.delay > 0 ? Voice::Delay : Voice::Attack;
             v.fl.reset(); v.fr.reset();
         }
@@ -1549,7 +1566,8 @@ private:
                 if (drive_ > 1.01f) s = std::tanh(s * drive_) / std::tanh(drive_);
                 float sl = s, sr = s;
                 if (filt) { float lp, bp, hp; v.fl.processAll(s, lp, bp, hp); sl = lp * wLP + bp * wBP + hp * wHP; sr = sl; }
-                const float o = v.env * g * 0.5f;
+                const float o = v.env * v.nat * g * 0.5f;
+                if (!ampCustom_) { v.nat *= v.natMul; if (v.nat < 0.0003f) { v.st = Voice::Off; break; } }
                 L[start + i] += sl * o * pl;
                 R[start + i] += sr * o * pr;
                 v.pos += step;
@@ -1568,6 +1586,7 @@ private:
             const double step = (double)z.rate / sr_ * std::exp2(((float)(v.playNote - z.root)) / 12.0) * v.mipScale;
             v.pos += step * n;
             if (v.st == Voice::Attack) { v.env = 1; v.st = Voice::Sustain; }
+            if (!ampCustom_) { v.nat *= std::pow(v.natMul, (float)n); if (v.nat < 0.0003f) { v.st = Voice::Off; continue; } }
             if (v.st == Voice::Release) { v.env *= std::pow(1.0f - v.relRate * 11.5f, (float)n); if (v.env < 0.0002f) v.st = Voice::Off; }
             const long len = v.mip ? z.mlen[v.mip] : z.len;
             const bool loopOn = (z.loopMode == 1) || (z.loopMode == 3 && !v.releasing);
