@@ -1,0 +1,42 @@
+name: Player Jr MPC build
+
+on:
+  push:
+    branches: [tm3-mpc-build]
+    paths: ['mpc/PlayerJr/src/**', 'mpc/PlayerJr/skins/**', 'mpc/PlayerJr/plugin.json', '.github/workflows/playerjr-mpc.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Get Akai's MPC Plugin SDK
+        run: git clone --depth 1 https://github.com/inmusic-software/mpc-plugin-builder-sdk.git sdk
+      - name: Build Player Jr with the SDK's own toolchain
+        run: |
+          mkdir -p sdk/plugins/PlayerJr
+          cp -r mpc/PlayerJr/src mpc/PlayerJr/skins mpc/PlayerJr/plugin.json sdk/plugins/PlayerJr/
+          cd sdk
+          python3 tools/build.py plugins/PlayerJr 2>&1 | tee ../build.log
+          ls -la "plugins/PlayerJr/build/Meltdown Empire - VST - Player Jr/VST"
+      - name: Save the MPC libraries in the repository
+        run: |
+          mkdir -p mpc/PlayerJr/dist
+          cp "sdk/plugins/PlayerJr/build/Meltdown Empire - VST - Player Jr/VST/"*.so mpc/PlayerJr/dist/
+          cp build.log mpc/PlayerJr/dist/build.log
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -f mpc/PlayerJr/dist
+          git commit -m "Player Jr: MPC libraries built by the MPC Plugin SDK [skip ci]" || echo "no changes"
+          git push
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PlayerJr-MPC-libraries
+          path: mpc/PlayerJr/dist/

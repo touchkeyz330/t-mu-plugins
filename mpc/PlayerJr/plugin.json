@@ -1,0 +1,17 @@
+{
+  "name": "Player Jr",
+  "manufacturer": "Meltdown Empire",
+  "version": "1.0.0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "PjR1",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Synth",
+  "file32": "VST/playerjr-arm32.so",
+  "file64": "VST/playerjr-arm64.so",
+  "description": "Free one-shot player with DJ Idea's Player Essentials: 50 sounds, mono glide, kit mode, tone, space and motion.",
+  "author": "Meltdown Empire",
+  "url": "",
+  "license": "MIT"
+}
