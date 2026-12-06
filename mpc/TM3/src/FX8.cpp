@@ -92,6 +92,7 @@ enum
     // TM3 v4 browser
     kFamily, kBrowseCat, kPresetSel, kCatSel, kFamBtn1, kFamBtn7 = kFamBtn1 + 6, kRow9, kRow16 = kRow9 + 7, kRowBtn9, kRowBtn16 = kRowBtn9 + 7,
     kHdrInfo, kStatus, kCatPage, kPresetPage, kFxOn, kMeterL, kMeterR,
+    kPadTrig, kPadBase, kPadLearn,
     kNumParams
 };
 
@@ -660,6 +661,10 @@ public:
         addParam(mpc::boolParam("fxon", "FX On", true));
         addParam(mpc::floatParam("meterl", "Meter L", 0.0f, 1.0f, 0.0f, "", 2));
         addParam(mpc::floatParam("meterr", "Meter R", 0.0f, 1.0f, 0.0f, "", 2));
+        // the MPC's own pads play the chord pads: pad 1 note .. +7 -> chord pads 1-8
+        addParam(mpc::boolParam("padtrig", "Pads Play Chords", true));
+        addParam(mpc::intParam("padbase", "Pad 1 Note", 0, 120, 36));
+        addParam(mpc::boolParam("padlearn", "Pad Learn", false));
         buildFamilies();
 
         int count = 0;
@@ -704,7 +709,7 @@ public:
     // so process() would only ever see 0. Remember every press here, where the host writes it.
     void parameterChanged(int index, float plain) override
     {
-        if (index >= 0 && index < kNumParams && plain >= 0.5f && momentary(index) && !stateBtns_.load())
+        if (index >= 0 && index < kNumParams && plain >= 0.5f && momentary(index) && !stateBtns_.load() && !selfWrite_)
             hit_[index].store(true);
         if (index == kCategory && !stateBtns_.load()) catHit_.store(true);
         if (index == kPatch) patchHit_.store(true);
@@ -740,6 +745,8 @@ public:
         if (index >= kRow1 && index <= kRow8) { out = rowText(index - kRow1); return true; }
         if (index >= kRow9 && index <= kRow16) { out = rowText(8 + index - kRow9); return true; }
         if (index == kHdrInfo) { out = hdrInfo(); return true; }
+        if (index == kPadBase) { static const char* nn[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+                                 const int v = (int)std::lround(plain); out = std::string("pad 1 = ") + nn[v % 12] + std::to_string(v / 12 - 2); return true; }
         if (index == kStatus) { out = plain >= 0.5f ? "LOADING" : "READY"; return true; }
         if (index == kCatPage) { out = pageText(catTop(), 8, (int)famList().size()); return true; }
         if (index == kPresetPage) { out = pageText(listTop(), kPage, countList()); return true; }
@@ -794,7 +801,7 @@ public:
 
     void prepare(double sr, int) override
     {
-        sr_ = (float)sr;
+        sr_ = (float)sr; limRel_ = std::exp(-1.0f / (0.15f * sr_)); limEnv_ = 0; limGain_ = 1.0f;
         for (Voice& v : voices_) { v.fl.setSampleRate(sr_); v.fr.setSampleRate(sr_); }
         reverb_.prepare(sr);
         for (SynthVoice& v : synth_) v.f.setSampleRate(sr_);
@@ -985,7 +992,14 @@ public:
         for (int i = 0; i < n; ++i)
         {
             gain_ += (g - gain_) * 0.002f;
-            const float l = soft(L[i] * gain_), r = soft(R[i] * gain_);
+            float l = L[i] * gain_, r = R[i] * gain_;
+            // transparent peak limiter at -1.5 dBFS: fast attack, smooth release, so stacked
+            // chords get quieter instead of hitting the clipper (that was the ring)
+            const float pk = std::max(std::fabs(l), std::fabs(r));
+            limEnv_ = std::max(pk, limEnv_ * limRel_);                 // peak hold with a smooth fall
+            const float tgt = limEnv_ > 0.75f ? 0.75f / limEnv_ : 1.0f;
+            limGain_ = tgt < limGain_ ? tgt : limGain_ + (tgt - limGain_) * 0.0008f;
+            l = soft(l * limGain_); r = soft(r * limGain_);
             L[i] = std::fabs(l) < 1e-20f ? 0.0f : l; R[i] = std::fabs(r) < 1e-20f ? 0.0f : r;
             pl = std::max(pl, std::fabs(L[i])); pr = std::max(pr, std::fabs(R[i]));
         }
@@ -1002,6 +1016,7 @@ public:
         }
     }
     float mL_ = 0, mR_ = 0; int meterCnt_ = 0;
+    float limEnv_ = 0, limGain_ = 1.0f, limAtk_ = 0.6f, limRel_ = 0.9998f;
 
 private:
     // ---------------- TM3 v4 FX
@@ -1216,8 +1231,24 @@ private:
     }
 
     // ---------------- MIDI + play logic
+    bool selfWrite_ = false; int hwVel_[8] = {}; bool hwHeld_[8] = {};
+    void hwPad(int p, bool down, int vel)
+    {
+        hwHeld_[p] = down; if (down) hwVel_[p] = vel;
+        selfWrite_ = true; writeParam(kPad1 + p, down ? 1.0f : 0.0f); selfWrite_ = false;   // lights the pad on screen too
+    }
     void handleMidi(const mpc::MidiEvent& e)
     {
+        if ((e.isNoteOn() || e.isNoteOff()) && getBool(kPadTrig))
+        {
+            if (e.isNoteOn() && getBool(kPadLearn))
+            {
+                writeParam(kPadBase, (float)e.note()); writeParam(kPadLearn, 0.0f);
+                return;
+            }
+            const int p = e.note() - getInt(kPadBase);
+            if (p >= 0 && p < 8) { hwPad(p, e.isNoteOn(), e.velocity()); return; }
+        }
         if (e.isNoteOn()) keyDown(e.note(), e.velocity());
         else if (e.isNoteOff()) keyUp(e.note());
         else if (e.isPitchBend()) bend_ = (float)e.pitchBend() / 8192.0f * 2.0f;
@@ -1955,8 +1986,9 @@ private:
             }
             namesNotify_.store(true);
         }
-        const int vel = mpc::clamp(getInt(kPadVel), 1, 127);
+        const int padVel = mpc::clamp(getInt(kPadVel), 1, 127);
         const int strum = (int)(get(kStrum) * 0.001f * sr_);
+        if (!getBool(kPadTrig)) for (int p = 0; p < 8; ++p) if (hwHeld_[p]) hwPad(p, false, 0);
         for (int p = 0; p < 8; ++p)
         {
             const bool tapped = takeHit(kPad1 + p);
@@ -1969,6 +2001,8 @@ private:
             if (d)
             {
                 padHeld_[p] = 0;
+                const int vel = hwVel_[p] > 0 ? hwVel_[p] : padVel;   // the MPC pad's own velocity
+                hwVel_[p] = 0;
                 int nt[6], n = 0; chordNotes(p, nt, n);
                 padCount_[p] = n;
                 for (int i = 0; i < n; ++i)
