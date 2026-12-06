@@ -87,6 +87,11 @@ enum
     // TM3 v3 additions (always append)
     kRevSpace, kStepMode, kStep1, kStep16 = kStep1 + 15, kArpGate, kArpSwing, kArpAccent,
     kMacro1, kMacro4 = kMacro1 + 3, kDlyTime, kDlyFb, kDlyMix, kEqLow, kEqMid, kEqHigh, kEqMidF,
+    // TM3 v4 FX
+    kDrvType, kDrvAmt, kDrvTone, kDrvMix, kModType, kModRate, kModDepth, kModFb, kModMix, kDlyMode, kDlyTone, kDlyWobble,
+    // TM3 v4 browser
+    kFamily, kBrowseCat, kPresetSel, kCatSel, kFamBtn1, kFamBtn7 = kFamBtn1 + 6, kRow9, kRow16 = kRow9 + 7, kRowBtn9, kRowBtn16 = kRowBtn9 + 7,
+    kHdrInfo, kStatus, kCatPage, kPresetPage, kFxOn, kMeterL, kMeterR,
     kNumParams
 };
 
@@ -628,6 +633,34 @@ public:
         addParam(mpc::floatParam("eqmid", "EQ Mid", -12.0f, 12.0f, 0.0f, "dB", 1));
         addParam(mpc::floatParam("eqhigh", "EQ High", -12.0f, 12.0f, 0.0f, "dB", 1));
         addParam(mpc::logParam("eqmidf", "EQ Mid Freq", 200.0f, 5000.0f, 1000.0f, "Hz", 0));
+        addParam(mpc::choiceParam("drvtype", "Drive Type", {"Off", "Tape", "Tube", "Fuzz", "Lo-Fi"}, 0));
+        addParam(mpc::floatParam("drvamt", "Drive Amount", 0.0f, 100.0f, 35.0f, "%", 0));
+        addParam(mpc::floatParam("drvtone", "Drive Tone", 0.0f, 100.0f, 60.0f, "%", 0));
+        addParam(mpc::floatParam("drvmix", "Drive Mix", 0.0f, 100.0f, 100.0f, "%", 0));
+        addParam(mpc::choiceParam("modtype", "Mod FX", {"Off", "Chorus", "Ensemble", "Phaser", "Flanger", "Rotary"}, 0));
+        addParam(mpc::logParam("modrate", "Mod Rate", 0.05f, 10.0f, 0.6f, "Hz", 2));
+        addParam(mpc::floatParam("moddepth", "Mod Depth", 0.0f, 100.0f, 50.0f, "%", 0));
+        addParam(mpc::floatParam("modfb", "Mod Feedback", 0.0f, 95.0f, 30.0f, "%", 0));
+        addParam(mpc::floatParam("modmix", "Mod Mix", 0.0f, 100.0f, 50.0f, "%", 0));
+        addParam(mpc::choiceParam("dlymode", "Delay Mode", {"Stereo", "Ping-Pong", "Tape", "Dub"}, 1));
+        addParam(mpc::floatParam("dlytone", "Delay Tone", 0.0f, 100.0f, 50.0f, "", 0));
+        addParam(mpc::floatParam("dlywob", "Delay Wobble", 0.0f, 100.0f, 0.0f, "%", 0));
+        // browser: family filter, the category being browsed, and the lit rows
+        addParam(mpc::intParam("family", "Family", 0, 6, 0));
+        addParam(mpc::intParam("browsecat", "Browse Category", 0, std::max(1, (int)catNames.size() - 1), defCat));
+        addParam(mpc::intParam("presetsel", "Sound Row", 0, 16, 16));
+        addParam(mpc::intParam("catsel", "Category Row", 0, 8, 8));
+        for (int i = 0; i < 7; ++i) addParam(mpc::boolParam((std::string("fambtn") + std::to_string(i + 1)).c_str(), (std::string("Family ") + std::to_string(i + 1)).c_str(), false));
+        for (int i = 8; i < 16; ++i) addParam(mpc::floatParam((std::string("row") + std::to_string(i + 1)).c_str(), (std::string("Row ") + std::to_string(i + 1)).c_str(), 0.0f, 1.0f, 0.0f, "", 2));
+        for (int i = 8; i < 16; ++i) addParam(mpc::boolParam((std::string("rowb") + std::to_string(i + 1)).c_str(), (std::string("Row Button ") + std::to_string(i + 1)).c_str(), false));
+        addParam(mpc::floatParam("hdrinfo", "Sound Info", 0.0f, 1.0f, 0.0f, "", 2));
+        addParam(mpc::floatParam("status", "Status", 0.0f, 1.0f, 0.0f, "", 2));
+        addParam(mpc::floatParam("catpage", "Category Page", 0.0f, 1.0f, 0.0f, "", 2));
+        addParam(mpc::floatParam("presetpage", "Sound Page", 0.0f, 1.0f, 0.0f, "", 2));
+        addParam(mpc::boolParam("fxon", "FX On", true));
+        addParam(mpc::floatParam("meterl", "Meter L", 0.0f, 1.0f, 0.0f, "", 2));
+        addParam(mpc::floatParam("meterr", "Meter R", 0.0f, 1.0f, 0.0f, "", 2));
+        buildFamilies();
 
         int count = 0;
         for (size_t ci = 0; ci < cats_.size(); ++ci)                  // the program list starts with the default category
@@ -664,7 +697,8 @@ public:
     {
         return i == kPanic || i == kPrevPatch || i == kNextPatch || (i >= kPad1 && i <= kPad8) ||
                (i >= kRowBtn1 && i <= kRowBtn8) || i == kPageUp || i == kPageDown ||
-               (i >= kCatBtn1 && i <= kCatBtn8) || i == kCatUp || i == kCatDown || (i >= kKeyA && i <= kKeyClear);
+               (i >= kCatBtn1 && i <= kCatBtn8) || i == kCatUp || i == kCatDown || (i >= kKeyA && i <= kKeyClear) ||
+               (i >= kFamBtn1 && i <= kFamBtn7) || (i >= kRowBtn9 && i <= kRowBtn16);
     }
     // The MPC can deliver a screen tap's press and its release together, between two process calls,
     // so process() would only ever see 0. Remember every press here, where the host writes it.
@@ -672,7 +706,10 @@ public:
     {
         if (index >= 0 && index < kNumParams && plain >= 0.5f && momentary(index) && !stateBtns_.load())
             hit_[index].store(true);
+        if (index == kCategory && !stateBtns_.load()) catHit_.store(true);
+        if (index == kPatch) patchHit_.store(true);
     }
+    std::atomic<bool> catHit_{false}, patchHit_{false};
     std::atomic<bool> hit_[kNumParams] = {};
     bool takeHit(int i) { return hit_[i].exchange(false); }
 
@@ -701,6 +738,14 @@ public:
         }
         if (index >= kChordName1 && index <= kChordName8) { out = chordName(index - kChordName1); return true; }
         if (index >= kRow1 && index <= kRow8) { out = rowText(index - kRow1); return true; }
+        if (index >= kRow9 && index <= kRow16) { out = rowText(8 + index - kRow9); return true; }
+        if (index == kHdrInfo) { out = hdrInfo(); return true; }
+        if (index == kStatus) { out = plain >= 0.5f ? "LOADING" : "READY"; return true; }
+        if (index == kCatPage) { out = pageText(catTop(), 8, (int)famList().size()); return true; }
+        if (index == kPresetPage) { out = pageText(listTop(), kPage, countList()); return true; }
+        if (index == kFamily) { out = famName((int)std::lround(plain)); return true; }
+        if (index == kBrowseCat) { const int c = (int)std::lround(plain); out = (c >= 0 && c < (int)cats_.size()) ? cats_[(size_t)c].name : std::string("-"); return true; }
+        if (index == kMeterL || index == kMeterR || (index >= kFamBtn1 && index <= kFamBtn7) || (index >= kRowBtn9 && index <= kRowBtn16) || index == kPresetSel || index == kCatSel) { out = ""; return true; }
         if (index >= kCatRow1 && index <= kCatRow8) { out = catRowText(index - kCatRow1); return true; }
         if (index == kSearchDisp)
         {
@@ -756,6 +801,7 @@ public:
         chorusL_.prepare((int)(sr * 0.05)); chorusR_.prepare((int)(sr * 0.05));
         revIn_.assign(4096, 0.0f); wetL_.assign(4096, 0.0f); wetR_.assign(4096, 0.0f);
         dlyL_.assign((size_t)(sr * 4.2) + 4, 0.0f); dlyR_.assign(dlyL_.size(), 0.0f); dlyPos_ = 0;
+        modL_.prepare((int)(sr * 0.04)); modR_.prepare((int)(sr * 0.04)); fxClear();
         conv_.prepare(); convOn_ = false;
         for (int b = 0; b < 3; ++b) { eqL_[b].reset(); eqR_[b].reset(); }
         const int want = requestedKey();
@@ -768,6 +814,7 @@ public:
         allOff(true);
         reverb_.clear(); chorusL_.reset(); chorusR_.reset(); conv_.clear();
         std::fill(dlyL_.begin(), dlyL_.end(), 0.0f); std::fill(dlyR_.begin(), dlyR_.end(), 0.0f);
+        modL_.reset(); modR_.reset(); fxClear();
         for (SynthVoice& v : synth_) { v.on = false; v.env = 0; v.f.reset(); }
         bend_ = 0; mod_ = 0; pedal_ = false; heldCount_ = 0; arpCount_ = 0; latchFresh_ = true;
     }
@@ -786,7 +833,7 @@ public:
         {
             // PREV / NEXT patch buttons (wrap around inside the category)
             const bool pv = getBool(kPrevPatch), nx = getBool(kNextPatch);
-            if (stateBtns_.exchange(false)) { lastPrev_ = pv; lastNext_ = nx; for (auto& h : hit_) h.store(false); }   // a loaded state is not a button press
+            if (stateBtns_.exchange(false)) { lastPrev_ = pv; lastNext_ = nx; for (auto& h : hit_) h.store(false); catHit_.store(false); stateJust_ = true; }   // a loaded state is not a button press
             const bool goPrev = takeHit(kPrevPatch) || (pv && !lastPrev_);
             const bool goNext = takeHit(kNextPatch) || (nx && !lastNext_);
             if (goPrev || goNext)
@@ -831,6 +878,7 @@ public:
     {
         if (n > (int)revIn_.size()) return;
         const float g = std::pow(10.0f, get(kVolume) / 20.0f);
+        if (!getBool(kFxOn)) { outGain(L, R, n, g); return; }
         const float fxl = get(kFxLevel) * 0.01f, mSpace = get(kMacro1 + 3) * 0.01f;
         const float cho = mpc::clamp(get(kChorus) * 0.01f + mSpace * 0.25f, 0.0f, 1.0f) * fxl;
         const float rev = mpc::clamp(get(kReverb) * 0.01f + mSpace * 0.35f, 0.0f, 1.0f) * fxl;
@@ -842,6 +890,17 @@ public:
         const int dsamp = mpc::clamp((int)(60.0f / bpm_ * dBeats[mpc::clamp(getInt(kDlyTime), 0, 6)] * sr_), 1, dn - 2);
         reverb_.setSize(size);
         if (rev > 0.001f) revTail_ = (int)(sr_ * 6.0f);
+        driveFx(L, R, n);
+        modFx(L, R, n);
+        // delay settings
+        const int dMode = mpc::clamp(getInt(kDlyMode), 0, 3);
+        const float dTone = get(kDlyTone) * 0.01f, dWob = get(kDlyWobble) * 0.01f + (dMode == 2 ? 0.3f : 0.0f);
+        const float dLpHz = dTone < 0.5f ? 1200.0f * std::pow(2.0f, dTone * 8.0f) : 19000.0f;
+        const float dHpHz = (dMode == 3 ? 220.0f : 20.0f) + (dTone > 0.5f ? 20.0f * std::pow(2.0f, (dTone - 0.5f) * 10.0f) : 0.0f);
+        const float dLpA = 1.0f - std::exp(-6.2831853f * std::min(dLpHz, sr_ * 0.45f) / sr_);
+        const float dHpA = 1.0f - std::exp(-6.2831853f * dHpHz / sr_);
+        const float dFbK = dMode == 3 ? dFb * 1.18f : dFb;
+        const bool dSat = dMode >= 2;
         for (int i = 0; i < n; ++i)
         {
             float l = L[i], r = R[i];
@@ -854,13 +913,27 @@ public:
                 const float wl = chorusL_.readLinear(dl), wr = chorusR_.readLinear(dr);
                 l += wr * cho * 0.7f; r += wl * cho * 0.7f;
             }
-            if (dMix > 0.001f && dn > 8)
+            if ((dMix > 0.001f || dlyTail_ > 0) && dn > 8)
             {
-                int rp = dlyPos_ - dsamp; if (rp < 0) rp += dn;
-                const float yl = dlyL_[(size_t)rp], yr = dlyR_[(size_t)rp];
-                dlyL_[(size_t)dlyPos_] = 0.5f * (l + r) + yr * dFb;
-                dlyR_[(size_t)dlyPos_] = yl * dFb;
-                l += yl * dMix; r += yr * dMix;
+                float ds = (float)dsamp;
+                if (dWob > 0.001f)
+                {
+                    wowPh_ += 0.55f / sr_; if (wowPh_ >= 1.0f) wowPh_ -= 1.0f;
+                    flutPh_ += 6.3f / sr_; if (flutPh_ >= 1.0f) flutPh_ -= 1.0f;
+                    ds *= 1.0f + dWob * (0.006f * std::sin(6.2831853f * wowPh_) + 0.0012f * std::sin(6.2831853f * flutPh_));
+                }
+                ds = mpc::clamp(ds, 2.0f, (float)(dn - 3));
+                const float yl = dlyRead(dlyL_, ds), yr = dlyRead(dlyR_, dMode == 0 ? ds * 1.012f : ds);
+                // feedback path: tone filters (and tape / dub saturation)
+                dLpL_ += (yl - dLpL_) * dLpA; dLpR_ += (yr - dLpR_) * dLpA;
+                dHpL_ += (dLpL_ - dHpL_) * dHpA; dHpR_ += (dLpR_ - dHpR_) * dHpA;
+                float fl = (dLpL_ - dHpL_) * dFbK, fr = (dLpR_ - dHpR_) * dFbK;
+                if (dSat) { fl = std::tanh(fl * 1.2f) * 0.84f; fr = std::tanh(fr * 1.2f) * 0.84f; }
+                const float inL = dMix > 0.001f ? l : 0.0f, inR = dMix > 0.001f ? r : 0.0f;
+                if (dMode == 0 || dMode == 2) { dlyL_[(size_t)dlyPos_] = inL + fl; dlyR_[(size_t)dlyPos_] = inR + fr; }
+                else { dlyL_[(size_t)dlyPos_] = 0.5f * (inL + inR) + fr; dlyR_[(size_t)dlyPos_] = fl; }
+                const float wm = dMix > 0.001f ? dMix : lastDMix_;
+                l += yl * wm; r += yr * wm;
                 if (++dlyPos_ >= dn) dlyPos_ = 0;
             }
             L[i] = l; R[i] = r;
@@ -890,6 +963,7 @@ public:
             }
         }
         if (rev > 0.001f) lastRev_ = rev;
+        if (dMix > 0.001f) { lastDMix_ = dMix; dlyTail_ = (int)(sr_ * 12.0f); } else if (dlyTail_ > 0) dlyTail_ -= n;
         // EQ (only bands that are not flat); TONE macro tilts the top
         const float lo = get(kEqLow), mid = get(kEqMid), hi = get(kEqHigh) + get(kMacro1) * 0.04f, mf = get(kEqMidF);
         if (lo != eqSet_[0] || mid != eqSet_[1] || hi != eqSet_[2] || mf != eqSet_[3])
@@ -903,15 +977,165 @@ public:
         for (int b = 0; b < 3; ++b)
             if (std::fabs(bands[b]) > 0.05f)
                 for (int i = 0; i < n; ++i) { L[i] = eqL_[b].process(L[i]); R[i] = eqR_[b].process(R[i]); }
+        outGain(L, R, n, g);
+    }
+    void outGain(float* L, float* R, int n, float g)
+    {
+        float pl = 0, pr = 0;
         for (int i = 0; i < n; ++i)
         {
             gain_ += (g - gain_) * 0.002f;
             const float l = soft(L[i] * gain_), r = soft(R[i] * gain_);
             L[i] = std::fabs(l) < 1e-20f ? 0.0f : l; R[i] = std::fabs(r) < 1e-20f ? 0.0f : r;
+            pl = std::max(pl, std::fabs(L[i])); pr = std::max(pr, std::fabs(R[i]));
+        }
+        // output meters: -48 dB .. 0 dB, quick rise, slow fall, sent about 20 times a second
+        auto toM = [](float p) { return p < 0.004f ? 0.0f : mpc::clamp(1.0f + 20.0f * std::log10(p) / 48.0f, 0.0f, 1.0f); };
+        const float fall = std::exp(-(float)n / (0.35f * sr_));
+        mL_ = std::max(toM(pl), mL_ * fall); mR_ = std::max(toM(pr), mR_ * fall);
+        meterCnt_ += n;
+        if (meterCnt_ >= (int)(sr_ * 0.05f))
+        {
+            meterCnt_ = 0;
+            if (std::fabs(mL_ - get(kMeterL)) > 0.004f || std::fabs(mR_ - get(kMeterR)) > 0.004f || ((mL_ == 0) != (get(kMeterL) == 0)))
+            { setNormalised(kMeterL, mL_); setNormalised(kMeterR, mR_); notify_[kMeterL].store(true); notify_[kMeterR].store(true); }
         }
     }
+    float mL_ = 0, mR_ = 0; int meterCnt_ = 0;
 
 private:
+    // ---------------- TM3 v4 FX
+    void fxClear()
+    {
+        dLpL_ = dLpR_ = dHpL_ = dHpR_ = 0; drvLpL_ = drvLpR_ = drvDcL_ = drvDcR_ = 0; drvHoldL_ = drvHoldR_ = 0; drvCnt_ = 0;
+        for (int k = 0; k < 6; ++k) { apL_[k] = apR_[k] = 0; } modFbL_ = modFbR_ = 0; rotLp_ = 0; dlyTail_ = 0;
+    }
+    float dlyRead(const std::vector<float>& b, float d) const
+    {
+        const int dn = (int)b.size();
+        float rp = (float)dlyPos_ - d; while (rp < 0) rp += (float)dn;
+        int i0 = (int)rp; const float f = rp - (float)i0; if (i0 >= dn) i0 -= dn;
+        int i1 = i0 + 1; if (i1 >= dn) i1 = 0;
+        return b[(size_t)i0] + (b[(size_t)i1] - b[(size_t)i0]) * f;
+    }
+    static inline float satTape(float x) { x = mpc::clamp(x, -3.0f, 3.0f); return x * (27.0f + x * x) / (27.0f + 9.0f * x * x); }
+    static inline float satTube(float x) { return x >= 0 ? 1.0f - std::exp(-x) : -(1.0f - std::exp(x * 1.4f)) / 1.4f; }
+    static inline float satFuzz(float x) { const float y = x / (1.0f + std::fabs(x)); return mpc::clamp(y * 1.6f, -0.8f, 0.8f); }
+    void driveFx(float* L, float* R, int n)
+    {
+        const int type = mpc::clamp(getInt(kDrvType), 0, 4);
+        if (type == 0) return;
+        const float a = get(kDrvAmt) * 0.01f, mix = get(kDrvMix) * 0.01f, tone = get(kDrvTone) * 0.01f;
+        const float lpHz = 700.0f * std::pow(2.0f, tone * 4.8f);
+        const float lpA = tone > 0.98f ? 1.0f : 1.0f - std::exp(-6.2831853f * std::min(lpHz, sr_ * 0.45f) / sr_);
+        const float dcA = 1.0f - std::exp(-6.2831853f * 12.0f / sr_);
+        float pre = 1.0f + a * a * 30.0f, make = std::pow(pre, -0.62f);   // about level-matched
+        if (type == 3) { pre *= 2.0f; make *= 0.8f; }
+        const float bits = std::pow(2.0f, 15.0f - a * 12.5f);
+        const int hold = 1 + (int)(a * a * 14.0f);
+        for (int i = 0; i < n; ++i)
+        {
+            const float dl = L[i], dr = R[i];
+            float l, r;
+            if (type == 4)
+            {
+                if (++drvCnt_ >= hold) { drvCnt_ = 0; drvHoldL_ = std::round(dl * bits) / bits; drvHoldR_ = std::round(dr * bits) / bits; }
+                l = drvHoldL_; r = drvHoldR_;
+            }
+            else if (type == 1) { l = satTape(dl * pre) * make; r = satTape(dr * pre) * make; }
+            else if (type == 2) { l = satTube(dl * pre) * make; r = satTube(dr * pre) * make; }
+            else { l = satFuzz(dl * pre) * make; r = satFuzz(dr * pre) * make; }
+            drvLpL_ += (l - drvLpL_) * lpA; drvLpR_ += (r - drvLpR_) * lpA;
+            l = drvLpL_; r = drvLpR_;
+            drvDcL_ += (l - drvDcL_) * dcA; drvDcR_ += (r - drvDcR_) * dcA;    // asymmetric drive makes DC
+            l -= drvDcL_; r -= drvDcR_;
+            L[i] = dl + (l - dl) * mix; R[i] = dr + (r - dr) * mix;
+        }
+    }
+    void modFx(float* L, float* R, int n)
+    {
+        const int type = mpc::clamp(getInt(kModType), 0, 5);
+        if (type == 0) return;
+        const float rate = get(kModRate), depth = get(kModDepth) * 0.01f, fb = get(kModFb) * 0.01f, mix = get(kModMix) * 0.01f;
+        const float inc = rate / sr_, ms = sr_ * 0.001f;
+        for (int i = 0; i < n; ++i)
+        {
+            const float dl = L[i], dr = R[i];
+            modPh_ += inc; if (modPh_ >= 1.0f) modPh_ -= 1.0f;
+            const float s0 = std::sin(6.2831853f * modPh_), c0 = std::cos(6.2831853f * modPh_);
+            float wl = 0, wr = 0;
+            switch (type)
+            {
+            case 1:   // chorus: two voices in quadrature
+                modL_.write(dl); modR_.write(dr);
+                wl = modL_.readLinear(ms * (9.0f + depth * 5.0f * (1.0f + s0)));
+                wr = modR_.readLinear(ms * (9.0f + depth * 5.0f * (1.0f + c0)));
+                break;
+            case 2:   // ensemble: three voices 120 degrees apart with a little fast vibrato
+            {
+                modL_.write(dl); modR_.write(dr);
+                modPh2_ += inc * 7.3f; if (modPh2_ >= 1.0f) modPh2_ -= 1.0f;
+                const float v = 0.25f * std::sin(6.2831853f * modPh2_);
+                for (int k = 0; k < 3; ++k)
+                {
+                    const float ph = 6.2831853f * (modPh_ + k / 3.0f);
+                    wl += modL_.readLinear(ms * (11.0f + depth * 4.0f * (1.0f + std::sin(ph) + v)));
+                    wr += modR_.readLinear(ms * (11.0f + depth * 4.0f * (1.0f + std::cos(ph) + v)));
+                }
+                wl *= 0.45f; wr *= 0.45f;
+                break;
+            }
+            case 3:   // phaser: 6 allpass stages, left and right sweeps 90 degrees apart
+            {
+                if ((i & 15) == 0)
+                {
+                    const float fl = 160.0f * std::pow(2.0f, depth * 4.8f * (0.5f + 0.5f * s0));
+                    const float fr = 160.0f * std::pow(2.0f, depth * 4.8f * (0.5f + 0.5f * c0));
+                    const float tl = std::tan(3.14159265f * std::min(fl, sr_ * 0.45f) / sr_), tr = std::tan(3.14159265f * std::min(fr, sr_ * 0.45f) / sr_);
+                    apAL_ = (tl - 1.0f) / (tl + 1.0f); apAR_ = (tr - 1.0f) / (tr + 1.0f);
+                }
+                float xl = dl + modFbL_ * fb * 0.9f, xr = dr + modFbR_ * fb * 0.9f;
+                for (int k = 0; k < 6; ++k)
+                {
+                    const float yl = apAL_ * xl + apL_[k]; apL_[k] = xl - apAL_ * yl; xl = yl;
+                    const float yr = apAR_ * xr + apR_[k]; apR_[k] = xr - apAR_ * yr; xr = yr;
+                }
+                modFbL_ = mpc::clamp(xl, -4.0f, 4.0f); modFbR_ = mpc::clamp(xr, -4.0f, 4.0f);
+                wl = xl; wr = xr;
+                break;
+            }
+            case 4:   // flanger
+            {
+                const float tl = ms * (0.35f + depth * 4.5f * (0.5f + 0.5f * s0)), tr = ms * (0.35f + depth * 4.5f * (0.5f + 0.5f * c0));
+                wl = modL_.readLinear(std::max(1.0f, tl)); wr = modR_.readLinear(std::max(1.0f, tr));
+                modL_.write(dl + mpc::clamp(wl * fb, -2.0f, 2.0f)); modR_.write(dr + mpc::clamp(wr * fb, -2.0f, 2.0f));
+                break;
+            }
+            default:  // rotary speaker: horn (doppler + pan) over the drum (pan), split at 800 Hz
+            {
+                const float m = 0.5f * (dl + dr);
+                rotLp_ += (m - rotLp_) * (1.0f - std::exp(-6.2831853f * 800.0f / sr_));
+                const float hi = m - rotLp_;
+                modL_.write(hi);
+                modPh2_ += inc * 0.83f; if (modPh2_ >= 1.0f) modPh2_ -= 1.0f;
+                const float ds = std::sin(6.2831853f * modPh2_);
+                const float horn = modL_.readLinear(ms * (1.2f + 0.7f * depth * (1.0f + s0)));
+                const float hp = 0.5f * depth * c0, dp = 0.3f * depth * ds;
+                wl = 1.4f * (horn * (1.0f + hp) + rotLp_ * (1.0f + dp));
+                wr = 1.4f * (horn * (1.0f - hp) + rotLp_ * (1.0f - dp));
+                break;
+            }
+            }
+            if (type == 5) { L[i] = dl + (wl - dl) * mix; R[i] = dr + (wr - dr) * mix; }
+            else if (type <= 2) { L[i] = dl * (1.0f - 0.35f * mix) + wl * mix * 0.85f; R[i] = dr * (1.0f - 0.35f * mix) + wr * mix * 0.85f; }
+            else { L[i] = dl * (1.0f - 0.5f * mix) + wl * 0.5f * mix; R[i] = dr * (1.0f - 0.5f * mix) + wr * 0.5f * mix; }
+        }
+    }
+    mpc::dsp::DelayLine modL_, modR_;
+    float modPh_ = 0, modPh2_ = 0, apL_[6] = {}, apR_[6] = {}, apAL_ = 0, apAR_ = 0, modFbL_ = 0, modFbR_ = 0, rotLp_ = 0;
+    float drvLpL_ = 0, drvLpR_ = 0, drvDcL_ = 0, drvDcR_ = 0, drvHoldL_ = 0, drvHoldR_ = 0; int drvCnt_ = 0;
+    float dLpL_ = 0, dLpR_ = 0, dHpL_ = 0, dHpR_ = 0, wowPh_ = 0, flutPh_ = 0, lastDMix_ = 0; int dlyTail_ = 0;
+
     // ---------------- patch selection / loading
     const PatchInfo* patchFor(int cat, int number) const
     {
@@ -1442,11 +1666,45 @@ private:
         }
         return false;
     }
-    // the list: a search over every category, or the sounds of the current category
+    // ---------------- browser (Romulus style: FAMILY | CATEGORY | SOUNDS, 16 sounds a page)
+    static constexpr int kPage = 16;
+    std::vector<int> fam_[7];
+    static const char* famName(int f)
+    {
+        static const char* n[7] = {"All Sounds", "Keys", "Basses", "Synths & Pads", "Orchestral", "Guitars & Plucked", "Drums & FX"};
+        return n[mpc::clamp(f, 0, 6)];
+    }
+    void buildFamilies()
+    {
+        static const char* groups[6][6] = {
+            {"Pianos", "E Pianos", "Synth Pianos", "Organs", "Bells", nullptr},
+            {"Basses", "Acoustic Basses", "Synth Basses", nullptr},
+            {"Fast Synths", "Lead Synths", "Slow Synths", "Motion Pads", nullptr},
+            {"Strings", "Choirs", "Brass", "Woodwinds", nullptr},
+            {"Guitars", "Plucked", nullptr},
+            {"Drum Kits", "Hits", "FX", nullptr}};
+        for (auto& f : fam_) f.clear();
+        for (int c = 0; c < (int)cats_.size(); ++c) fam_[0].push_back(c);
+        for (int f = 0; f < 6; ++f)
+            for (int k = 0; k < 6 && groups[f][k]; ++k)
+                for (int c = 0; c < (int)cats_.size(); ++c)
+                    if (cats_[(size_t)c].name == groups[f][k]) fam_[f + 1].push_back(c);
+    }
+    int famOf(int cat) const
+    {
+        for (int f = 1; f < 7; ++f) for (int c : fam_[f]) if (c == cat) return f;
+        return 0;
+    }
+    int curFam() const { return mpc::clamp(getInt(kFamily), 0, 6); }
+    const std::vector<int>& famList() const { return fam_[curFam()]; }
+    int browseCat() const { return cats_.empty() ? 0 : mpc::clamp(getInt(kBrowseCat), 0, (int)cats_.size() - 1); }
+    static int rowParam(int r) { return r < 8 ? kRow1 + r : kRow9 + (r - 8); }
+    static int rowBtnParam(int r) { return r < 8 ? kRowBtn1 + r : kRowBtn9 + (r - 8); }
+    // the sound list: a search over every category, or the sounds of the category being browsed
     int countList() const
     {
         if (cats_.empty()) return 0;
-        if (searchLen_.load() == 0) return (int)cats_[(size_t)curCat()].patches.size();
+        if (searchLen_.load() == 0) return (int)cats_[(size_t)browseCat()].patches.size();
         int c = 0;
         for (const CategoryInfo& ci : cats_) for (const PatchInfo& pi : ci.patches) if (matches(pi.name)) ++c;
         return c;
@@ -1456,7 +1714,7 @@ private:
         if (cats_.empty() || idx < 0) return false;
         if (searchLen_.load() == 0)
         {
-            cat = curCat(); num = idx + 1;
+            cat = browseCat(); num = idx + 1;
             return idx < (int)cats_[(size_t)cat].patches.size();
         }
         int c = 0;
@@ -1469,83 +1727,159 @@ private:
         return false;
     }
     int curCat() const { return cats_.empty() ? 0 : mpc::clamp(getInt(kCategory), 0, (int)cats_.size() - 1); }
-    int listTop() const { return mpc::clamp(getInt(kBrowseScroll), 0, std::max(0, countList() - 8)); }
-    int catTop() const { return mpc::clamp(getInt(kCatScroll), 0, std::max(0, (int)cats_.size() - 8)); }
+    int listTop() const
+    {
+        const int pages = std::max(1, (countList() + kPage - 1) / kPage);
+        return mpc::clamp(getInt(kBrowseScroll) / kPage, 0, pages - 1) * kPage;
+    }
+    int catTop() const
+    {
+        const int n = (int)famList().size(), pages = std::max(1, (n + 7) / 8);
+        return mpc::clamp(getInt(kCatScroll) / 8, 0, pages - 1) * 8;
+    }
     std::string rowText(int r) const
     {
         int cat = 0, num = 0;
         if (!listItem(listTop() + r, cat, num))
             return (r == 0 && countList() == 0) ? std::string("no sounds match") : std::string();
-        const bool cur = cat == curCat() && num == getInt(kPatch);
-        // the MPC shows about 31 characters of a value
         const std::string& nm = cats_[(size_t)cat].patches[(size_t)num - 1].name;
-        std::string t = (cur ? "> " : "") + (searchLen_.load() > 0 ? nm + " / " + cats_[(size_t)cat].name : std::to_string(num) + "  " + nm);
-        if (t.size() > 31) t = t.substr(0, 30) + "~";
+        char no[8]; std::snprintf(no, sizeof no, "%03d", num);
+        std::string t = searchLen_.load() > 0 ? nm + "  /  " + cats_[(size_t)cat].name : std::string(no) + "    " + nm;
+        if (t.size() > 34) t = t.substr(0, 33) + "~";
         return t;
     }
     std::string catRowText(int r) const
     {
-        const int c = catTop() + r;
-        if (c < 0 || c >= (int)cats_.size()) return std::string();
-        std::string t = (c == curCat() ? "> " : "") + cats_[(size_t)c].name;
-        if (t.size() > 24) t = t.substr(0, 23) + "~";
-        return t + "  " + std::to_string(cats_[(size_t)c].patches.size());
+        const auto& fl = famList();
+        const int k = catTop() + r;
+        if (k < 0 || k >= (int)fl.size()) return std::string();
+        const int c = fl[(size_t)k];
+        std::string t = cats_[(size_t)c].name;
+        if (t.size() > 20) t = t.substr(0, 19) + "~";
+        return t + "  (" + std::to_string(cats_[(size_t)c].patches.size()) + ")";
     }
+    std::string pageText(int top, int per, int count) const
+    {
+        const int pages = std::max(1, (count + per - 1) / per);
+        return std::to_string(top / per + 1) + " / " + std::to_string(pages);
+    }
+    std::string hdrInfo() const
+    {
+        if (cats_.empty()) return "no sounds installed";
+        const int c = curCat();
+        const int n = (int)cats_[(size_t)c].patches.size();
+        char b[96]; std::snprintf(b, sizeof b, "%s   %03d / %03d", cats_[(size_t)c].name.c_str(), mpc::clamp(getInt(kPatch), 1, std::max(1, n)), n);
+        return b;
+    }
+    bool loading() const { return loadedKey_.load() != requestedKey() || pending_.load() != nullptr; }
     bool lastBtn_[kNumParams] = {};
     bool pressed(int i) { const bool d = getBool(i); const bool h = takeHit(i); const bool e = h || (d && !lastBtn_[i]); lastBtn_[i] = d; return e; }
+    // rows are tap-to-toggle switches: answer the tap, then put the switch back
+    bool tapped(int i) { const bool e = pressed(i); if (getBool(i)) { setNormalised(i, 0.0f); lastBtn_[i] = false; notify_[i].store(true); } return e; }
     void writeParam(int i, float plain) { setNormalised(i, param(i).toNormalised(plain)); notify_[i].store(true); }
+    void nudge(int i) { setNormalised(i, std::fmod(get(i) + 0.37f, 1.0f)); notify_[i].store(true); }
     std::atomic<bool> notify_[kNumParams] = {};
-    int browseKey_ = -1;
+    bool stateJust_ = false;
+    int browseKey_ = -1, lastCatSeen_ = -1, lastCurKey_ = -1, lastLoading_ = -1;
+    void clearSearch() { if (searchLen_.load() > 0) { searchLen_.store(0); nudge(kSearchDisp); } }
+    void showCurrent()   // browse the category of the sound that is playing, on the page that holds it
+    {
+        const int c = curCat();
+        if (getInt(kBrowseCat) != c) writeParam(kBrowseCat, (float)c);
+        const int f = curFam();
+        bool inFam = false; for (int x : fam_[f]) if (x == c) inFam = true;
+        if (!inFam) writeParam(kFamily, (float)famOf(c));
+        const auto& fl = fam_[curFam()];
+        for (int k = 0; k < (int)fl.size(); ++k) if (fl[(size_t)k] == c) { writeParam(kCatScroll, (float)(k / 8 * 8)); break; }
+        writeParam(kBrowseScroll, (float)((getInt(kPatch) - 1) / kPage * kPage));
+    }
     void browser()
     {
         bool searchChanged = false;
+        // a category picked on its own (knob on the PLAY page): start at its first sound
+        {
+            const bool ph = patchHit_.exchange(false);
+            if (catHit_.exchange(false) && curCat() != lastCatSeen_ && !ph) writeParam(kPatch, 1.0f);
+            lastCatSeen_ = curCat();
+        }
         for (int k = 0; k < 26; ++k)
             if (pressed(kKeyA + k)) { const int n = searchLen_.load(); if (n < 24) { search_[n] = (char)('a' + k); searchLen_.store(n + 1); searchChanged = true; } }
         if (pressed(kKeySpace)) { const int n = searchLen_.load(); if (n > 0 && n < 24 && search_[n - 1] != ' ') { search_[n] = ' '; searchLen_.store(n + 1); searchChanged = true; } }
         if (pressed(kKeyBack)) { const int n = searchLen_.load(); if (n > 0) { searchLen_.store(n - 1); searchChanged = true; } }
         if (pressed(kKeyClear)) { if (searchLen_.load() > 0) { searchLen_.store(0); searchChanged = true; } }
-        if (searchChanged) { writeParam(kBrowseScroll, 0.0f); float v = get(kSearchDisp) + 0.01f; if (v > 0.995f) v = 0.0f; setNormalised(kSearchDisp, v); notify_[kSearchDisp].store(true); }
-        const int cnt = countList();
-        if (pressed(kPageUp)) writeParam(kBrowseScroll, (float)std::max(0, listTop() - 8));
-        if (pressed(kPageDown)) writeParam(kBrowseScroll, (float)mpc::clamp(listTop() + 8, 0, std::max(0, cnt - 8)));
+        if (searchChanged) { writeParam(kBrowseScroll, 0.0f); nudge(kSearchDisp); }
+        // FAMILY
+        for (int f = 0; f < 7; ++f)
+            if (tapped(kFamBtn1 + f))
+            {
+                writeParam(kFamily, (float)f); writeParam(kCatScroll, 0.0f);
+                const auto& fl = fam_[f];
+                bool has = false; for (int x : fl) if (x == browseCat()) has = true;
+                if (!has && !fl.empty()) { writeParam(kBrowseCat, (float)fl[0]); writeParam(kBrowseScroll, 0.0f); }
+                clearSearch();
+            }
+        // CATEGORY
+        const int nfc = (int)famList().size();
+        if (pressed(kCatUp)) writeParam(kCatScroll, (float)std::max(0, catTop() - 8));
+        if (pressed(kCatDown)) writeParam(kCatScroll, (float)mpc::clamp(catTop() + 8, 0, std::max(0, (nfc - 1) / 8 * 8)));
         for (int r = 0; r < 8; ++r)
-            if (pressed(kRowBtn1 + r))
+            if (tapped(kCatBtn1 + r))
+            {
+                const int k = catTop() + r;
+                if (k < nfc)
+                {
+                    const int c = famList()[(size_t)k];
+                    writeParam(kBrowseCat, (float)c);
+                    writeParam(kBrowseScroll, c == curCat() ? (float)((getInt(kPatch) - 1) / kPage * kPage) : 0.0f);
+                    clearSearch();
+                }
+            }
+        // SOUNDS
+        const int cnt = countList();
+        if (pressed(kPageUp)) writeParam(kBrowseScroll, (float)std::max(0, listTop() - kPage));
+        if (pressed(kPageDown)) writeParam(kBrowseScroll, (float)mpc::clamp(listTop() + kPage, 0, std::max(0, (cnt - 1) / kPage * kPage)));
+        for (int r = 0; r < kPage; ++r)
+            if (tapped(rowBtnParam(r)))
             {
                 int cat = 0, num = 0;
                 if (listItem(listTop() + r, cat, num))
                 {
                     if (cat != curCat()) writeParam(kCategory, (float)cat);
                     writeParam(kPatch, (float)num);
+                    lastCurKey_ = requestedKey();        // picked from the list: leave the list where it is
                 }
             }
-        const int ncat = (int)cats_.size();
-        if (pressed(kCatUp)) writeParam(kCatScroll, (float)std::max(0, catTop() - 8));
-        if (pressed(kCatDown)) writeParam(kCatScroll, (float)mpc::clamp(catTop() + 8, 0, std::max(0, ncat - 8)));
-        for (int r = 0; r < 8; ++r)
-            if (pressed(kCatBtn1 + r))
-            {
-                const int c = catTop() + r;
-                if (c < ncat)
-                {
-                    if (c != curCat()) { writeParam(kCategory, (float)c); writeParam(kPatch, 1.0f); }
-                    if (searchLen_.load() > 0) { searchLen_.store(0); setNormalised(kSearchDisp, std::fmod(get(kSearchDisp) + 0.01f, 1.0f)); notify_[kSearchDisp].store(true); }
-                    writeParam(kBrowseScroll, 0.0f);
-                }
-            }
-        // refresh the row displays when anything they show changes (values derived from the
-        // state, not counted up, so a re-opened project saves back identically)
-        const int key = (int)((((uint32_t)curCat() * 131u + (uint32_t)getInt(kPatch)) * 977u + (uint32_t)listTop() * 31u
-                               + (uint32_t)catTop() * 7u + (uint32_t)searchLen_.load() * 1009u + (uint32_t)(searchLen_.load() ? search_[searchLen_.load() - 1] : 0)) % 9973u);
+        // the sound changed some other way (PREV/NEXT, SOUND knob, a program): follow it
+        const int ck = requestedKey();
+        if (stateJust_) { stateJust_ = false; lastCurKey_ = ck; }
+        if (ck != lastCurKey_) { if (searchLen_.load() == 0) showCurrent(); lastCurKey_ = ck; }
+        // lit rows
+        {
+            int sel = kPage;
+            for (int r = 0; r < kPage; ++r) { int cat = 0, num = 0; if (listItem(listTop() + r, cat, num) && cat == curCat() && num == getInt(kPatch)) { sel = r; break; } }
+            if (getInt(kPresetSel) != sel) writeParam(kPresetSel, (float)sel);
+            int csel = 8;
+            const auto& fl = famList();
+            for (int r = 0; r < 8; ++r) { const int k = catTop() + r; if (k < (int)fl.size() && fl[(size_t)k] == browseCat()) { csel = r; break; } }
+            if (getInt(kCatSel) != csel) writeParam(kCatSel, (float)csel);
+        }
+        // refresh the text displays when anything they show changes (derived from the state, so a
+        // re-opened project saves back identically)
+        const int key = (int)((((uint32_t)browseCat() * 131u + (uint32_t)getInt(kPatch) * 7u + (uint32_t)curCat() * 4099u) * 977u + (uint32_t)listTop() * 31u
+                               + (uint32_t)catTop() * 7u + (uint32_t)curFam() * 5003u + (uint32_t)searchLen_.load() * 1009u
+                               + (uint32_t)(searchLen_.load() ? search_[searchLen_.load() - 1] : 0)) % 9973u);
         if (browseKey_ == -2) browseKey_ = key;
         if (key != browseKey_)
         {
             browseKey_ = key;
-            for (int i = 0; i < 8; ++i)
-            {
-                setNormalised(kRow1 + i, (float)((key * 37 + i * 11) % 100) * 0.01f); notify_[kRow1 + i].store(true);
-                setNormalised(kCatRow1 + i, (float)((key * 53 + i * 13) % 100) * 0.01f); notify_[kCatRow1 + i].store(true);
-            }
+            for (int i = 0; i < kPage; ++i) { setNormalised(rowParam(i), (float)((key * 37 + i * 11) % 100) * 0.01f); notify_[rowParam(i)].store(true); }
+            for (int i = 0; i < 8; ++i) { setNormalised(kCatRow1 + i, (float)((key * 53 + i * 13) % 100) * 0.01f); notify_[kCatRow1 + i].store(true); }
+            setNormalised(kCatPage, (float)((key * 17) % 100) * 0.01f); notify_[kCatPage].store(true);
+            setNormalised(kPresetPage, (float)((key * 19) % 100) * 0.01f); notify_[kPresetPage].store(true);
+            setNormalised(kHdrInfo, (float)((key * 23) % 100) * 0.01f); notify_[kHdrInfo].store(true);
         }
+        const int ld = loading() ? 1 : 0;
+        if (ld != lastLoading_) { lastLoading_ = ld; setNormalised(kStatus, ld ? 1.0f : 0.0f); notify_[kStatus].store(true); }
     }
 
     // ---------------- chord pads
