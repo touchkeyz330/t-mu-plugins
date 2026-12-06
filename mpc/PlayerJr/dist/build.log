@@ -1,0 +1,107 @@
+Building Player Jr by Meltdown Empire  (/home/runner/work/t-mu-plugins/t-mu-plugins/sdk/plugins/PlayerJr)
+  MPC Plugin SDK 1.1
+  toolchain: zig   target: all   release
+zig was not found on PATH. Installing the 'ziglang' Python package into a private
+virtual environment (one-time, needs network): /home/runner/work/t-mu-plugins/t-mu-plugins/sdk/.sdk-tools/zigenv
+  Creating venv: /opt/hostedtoolcache/Python/3.12.16/x64/bin/python3 -m venv /home/runner/work/t-mu-plugins/t-mu-plugins/sdk/.sdk-tools/zigenv
+  Installing: /home/runner/work/t-mu-plugins/t-mu-plugins/sdk/.sdk-tools/zigenv/bin/python -m pip install ziglang
+Installed zig 0.17.1
+
+[1/7] Native build (for host_sim and testing on this computer)
+  [native] compiling 1 source file -> build/native/player-jr.so
+  [native] ok (3.6 MB, 32.2s)
+
+[2/7] Parameter dump (host_sim) -> build/params.json
+  building host_sim (first use) -> /home/runner/work/t-mu-plugins/t-mu-plugins/sdk/.sdk-tools/host_sim
+  host_sim dump -> build/params.json
+
+[3/7] arm32 build (MPC Live/X/One (32-bit))
+  [arm32] compiling 1 source file -> build/Meltdown Empire - VST - Player Jr/VST/playerjr-arm32.so
+  [arm32] ok (265 KB, 26.6s)
+
+[4/7] arm64 build (MPC Live II/One+/Key 61/X SE/3 (64-bit))
+  [arm64] compiling 1 source file -> build/Meltdown Empire - VST - Player Jr/VST/playerjr-arm64.so
+  [arm64] ok (317 KB, 28.3s)
+
+[5/7] Assemble output folder: build/Meltdown Empire - VST - Player Jr/
+  copied plugin.json
+  copying hand-written skins/ -> Plugin Skins/ (gen_ui.py not run)
+
+[6/7] version.xml
+  version 1.0.0.0, uiversion 0.1.0.0
+
+[7/7] Validate
+Validating /home/runner/work/t-mu-plugins/t-mu-plugins/sdk/plugins/PlayerJr/build/Meltdown Empire - VST - Player Jr
+OK     plugin.json: Player Jr by Meltdown Empire (instrument, uid PjR1)
+OK     folder name "Meltdown Empire - VST - Player Jr"
+OK     file32: playerjr-arm32.so is a 32-bit ARM shared object
+OK     file32: needed libraries: libm.so.6, libc.so.6, ld-linux-armhf.so.3, libpthread.so.0, libdl.so.2
+OK     file32: max GLIBC requirement 2.27
+OK     file32: exports VSTPluginMain
+OK     file64: playerjr-arm64.so is a 64-bit AArch64 shared object
+OK     file64: needed libraries: libm.so.6, libc.so.6, libpthread.so.0, libdl.so.2
+OK     file64: max GLIBC requirement 2.29
+OK     file64: exports VSTPluginMain
+OK     uid matches the binary (PjR1)
+OK     name matches the binary (Player Jr)
+OK     manufacturer matches the binary (Meltdown Empire)
+OK     kind matches the binary (instrument)
+OK     numInputs matches the binary (0)
+OK     numOutputs matches the binary (2)
+OK     TUI.json: Q-Link group rectangles enclose their controls evenly
+OK     TUI.json: all parameter handles are within 0..40
+OK     TUI.json: image bglide_off.png present
+OK     TUI.json: image bglide_on.png present
+OK     TUI.json: image bkit_off.png present
+OK     TUI.json: image bkit_on.png present
+OK     TUI.json: image bmono_off.png present
+OK     TUI.json: image bmono_on.png present
+OK     TUI.json: image bnext_off.png present
+OK     TUI.json: image bnext_on.png present
+OK     TUI.json: image bping_off.png present
+OK     TUI.json: image bping_on.png present
+OK     TUI.json: image bprev_off.png present
+OK     TUI.json: image bprev_on.png present
+OK     TUI.json: image pj_motion.png present
+OK     TUI.json: image pj_player.png present
+OK     TUI.json: image pj_space.png present
+OK     TUI.json: image pj_tone.png present
+OK     TUI.json: image pk.png present
+OK     TUI.json: image pkb.png present
+OK     TUI.json: 4 tabs
+OK     Q-Links.json: 4 tab maps, all values in range
+OK     version.xml uiversion 0.1.0.0
+0 errors, 0 warnings
+
+========================================================================
+Build finished: Meltdown Empire - VST - Player Jr
+  Output folder: /home/runner/work/t-mu-plugins/t-mu-plugins/sdk/plugins/PlayerJr/build/Meltdown Empire - VST - Player Jr
+    plugin.json                              476 B
+    version.xml                              152 B
+    Plugin Skins/Q-Links.json                2 KB
+    Plugin Skins/TUI.json                    89 KB
+    Plugin Skins/bglide_off.png              2 KB
+    Plugin Skins/bglide_on.png               2 KB
+    Plugin Skins/bkit_off.png                3 KB
+    Plugin Skins/bkit_on.png                 3 KB
+    Plugin Skins/bmono_off.png               2 KB
+    Plugin Skins/bmono_on.png                2 KB
+    Plugin Skins/bnext_off.png               466 B
+    Plugin Skins/bnext_on.png                541 B
+    Plugin Skins/bping_off.png               3 KB
+    Plugin Skins/bping_on.png                3 KB
+    Plugin Skins/bprev_off.png               475 B
+    Plugin Skins/bprev_on.png                545 B
+    Plugin Skins/pj_motion.png               443 KB
+    Plugin Skins/pj_player.png               432 KB
+    Plugin Skins/pj_space.png                438 KB
+    Plugin Skins/pj_tone.png                 440 KB
+    Plugin Skins/pk.png                      170 KB
+    Plugin Skins/pkb.png                     167 KB
+    VST/playerjr-arm32.so                    265 KB
+    VST/playerjr-arm64.so                    317 KB
+  Native test build: /home/runner/work/t-mu-plugins/t-mu-plugins/sdk/plugins/PlayerJr/build/native/player-jr.so
+
+Next:
+  * Make a zip for sharing:   python tools/package.py plugins/PlayerJr
+  * Or copy the output folder into a folder named "VST2 Plugins" on your MPC's drive (see INSTALL.txt in the zip).
