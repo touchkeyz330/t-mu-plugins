@@ -18335,7 +18335,7 @@
             "style": "Bold",
             "height": 13.0
            },
-           "colour": "FF3A4050",
+           "colour": "FFFFFFFF",
            "justification": "right verticallyCentred",
            "case": "Original"
           },
@@ -21039,7 +21039,7 @@
             "style": "Bold",
             "height": 13.0
            },
-           "colour": "FF3A4050",
+           "colour": "FFFFFFFF",
            "justification": "right verticallyCentred",
            "case": "Original"
           },
