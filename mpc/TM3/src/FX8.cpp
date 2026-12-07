@@ -675,6 +675,7 @@ public:
                 std::vector<float> v;
                 for (int i = 0; i < kNumParams; ++i) v.push_back(param(i).def);
                 v[kCategory] = (float)c; v[kPatch] = (float)(p + 1);
+                if (p == 0) { if (progStart_.size() < cats_.size()) progStart_.resize(cats_.size(), -1); progStart_[c] = count; }
                 addProgram(cats_[c].patches[p].name.c_str(), v);
             }
     }
@@ -698,7 +699,33 @@ public:
 
     // a small marker in the saved state, so loading can tell the chord-name displays to stay put
     void saveExtraState(std::vector<uint8_t>& out) override { out = {'T', 'M', '3', 1}; }
-    void loadExtraState(const uint8_t*, size_t) override { stateLoaded_.store(true); stateBtns_.store(true); }
+    void loadExtraState(const uint8_t*, size_t) override { stateLoaded_.store(true); stateBtns_.store(true); syncPrograms(); lastSyncKey_ = -1; }
+    // ---- MPC preset list <-> TM3 browser
+    // A preset from the MPC's PRESET list only picks the sound: every program carries the plugin's
+    // current settings for everything else, so FX, pads, arp and browser stay as they are.
+    // And whatever picks the sound (browser, PREV/NEXT, knob) moves the MPC's preset to match.
+    std::vector<int> progStart_;
+    std::atomic<bool> progDirty_{false};
+    int lastSyncKey_ = -1;
+    static bool soundParam(int i) { return i == kCategory || i == kPatch; }
+    static bool noisyParam(int i) { return i == kMeterL || i == kMeterR || i == kStatus || i == kHdrInfo || i == kCatPage || i == kPresetPage ||
+                                           (i >= kRow1 && i <= kRow8) || (i >= kRow9 && i <= kRow16) || (i >= kCatRow1 && i <= kCatRow8) || i == kSearchDisp; }
+    void syncPrograms()
+    {
+        progDirty_.store(false);
+        std::vector<float> cur((size_t)kNumParams);
+        for (int k = 0; k < kNumParams; ++k) cur[(size_t)k] = get(k);
+        for (auto& pr : programs_)
+            for (int k = 0; k < kNumParams && k < (int)pr.plainValues.size(); ++k)
+                if (!soundParam(k)) pr.plainValues[(size_t)k] = cur[(size_t)k];
+    }
+    int programFor(int cat, int patch) const
+    {
+        if (cat < 0 || cat >= (int)progStart_.size() || progStart_[(size_t)cat] < 0) return -1;
+        const int n = (int)cats_[(size_t)cat].patches.size();
+        if (patch < 1 || patch > n) return -1;
+        return progStart_[(size_t)cat] + patch - 1;
+    }
     static bool momentary(int i)
     {
         return i == kPanic || i == kPrevPatch || i == kNextPatch || (i >= kPad1 && i <= kPad8) ||
@@ -713,6 +740,7 @@ public:
         if (index >= 0 && index < kNumParams && plain >= 0.5f && momentary(index) && !stateBtns_.load() && !selfWrite_)
             hit_[index].store(true);
         if (index == kCategory && !stateBtns_.load()) catHit_.store(true);
+        if (!soundParam(index) && !noisyParam(index)) progDirty_.store(true);
         if (index == kPatch) patchHit_.store(true);
     }
     std::atomic<bool> catHit_{false}, patchHit_{false};
@@ -1185,6 +1213,16 @@ private:
                 if (patchNotify_.exchange(false)) notifyHostParameterChanged(kPatch);
                 if (namesNotify_.exchange(false)) for (int i = 0; i < 8; ++i) notifyHostParameterChanged(kChordName1 + i);
                 for (int i = 0; i < kNumParams; ++i) if (notify_[i].exchange(false)) notifyHostParameterChanged(i);
+                if (progDirty_.load()) syncPrograms();
+                {
+                    const int key = requestedKey();
+                    if (key != lastSyncKey_)
+                    {
+                        lastSyncKey_ = key;
+                        const int pi = programFor(curCat(), getInt(kPatch));
+                        if (pi >= 0 && pi != currentProgram_) { currentProgram_ = pi; requestDisplayUpdate(); }
+                    }
+                }
                 const int want = requestedKey();
                 if (want != loadedKey_.load())
                 {
