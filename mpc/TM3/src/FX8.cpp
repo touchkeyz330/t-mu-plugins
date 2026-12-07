@@ -97,6 +97,8 @@ enum
     kPadTrig, kPadBase, kPadLearn,
     kRow17, kRow24 = kRow17 + 7, kRowBtn17, kRowBtn24 = kRowBtn17 + 7,
     kBrowseOpen, kSearchOn, kFamBtn8, kFavBtn1, kFavBtn24 = kFavBtn1 + 23, kFavLit1, kFavLit24 = kFavLit1 + 23,
+    // PHRASE engine (KARMA-style): style, scenes, latch, 8 real-time sliders
+    kPhOn, kPhStyle, kPhLatch, kPhScene, kPhRate, kPhSwing, kPhLength, kPhDyn, kPhDensity, kPhRange, kPhVariation, kPhHuman, kPhRoll,
     kNumParams
 };
 
@@ -679,6 +681,20 @@ public:
         for (int i = 0; i < 24; ++i) addParam(mpc::boolParam((std::string("favb") + std::to_string(i + 1)).c_str(), (std::string("Fav Button ") + std::to_string(i + 1)).c_str(), false));
         for (int i = 0; i < 24; ++i) addParam(mpc::boolParam((std::string("favl") + std::to_string(i + 1)).c_str(), (std::string("Fav Lit ") + std::to_string(i + 1)).c_str(), false));
         loadFavorites();
+        addParam(mpc::boolParam("phon", "Phrase On", false));
+        addParam(mpc::choiceParam("phstyle", "Phrase Style", {"Groove Chords", "Stabs", "Bass Line", "Glide Run", "Strum Up", "Strum Down-Up", "Rhythm Arp",
+                                                              "Trance Gate", "Funk Comp", "Bounce Octaves", "Ballad Pick", "Trap Rolls"}, 0));
+        addParam(mpc::boolParam("phlatch", "Phrase Latch", false));
+        addParam(mpc::intParam("phscene", "Phrase Scene", 0, 7, 0));
+        addParam(mpc::choiceParam("phrate", "Phrase Rate", {"1/8", "1/8T", "1/16", "1/16T", "1/32"}, 2));
+        addParam(mpc::floatParam("phswing", "Phrase Swing", 0.0f, 100.0f, 0.0f, "%", 0));
+        addParam(mpc::floatParam("phlen", "Phrase Length", 10.0f, 200.0f, 80.0f, "%", 0));
+        addParam(mpc::floatParam("phdyn", "Phrase Dynamics", 0.0f, 100.0f, 60.0f, "%", 0));
+        addParam(mpc::floatParam("phdens", "Phrase Density", 0.0f, 100.0f, 50.0f, "%", 0));
+        addParam(mpc::intParam("phrange", "Phrase Range", 1, 4, 1, "oct"));
+        addParam(mpc::floatParam("phvar", "Phrase Variation", 0.0f, 100.0f, 0.0f, "%", 0));
+        addParam(mpc::floatParam("phhum", "Phrase Humanize", 0.0f, 100.0f, 10.0f, "%", 0));
+        addParam(mpc::floatParam("phroll", "Phrase Rolls", 0.0f, 100.0f, 0.0f, "%", 0));
         buildFamilies();
 
         int count = 0;
@@ -755,8 +771,9 @@ public:
         if (index == kCategory && !stateBtns_.load()) catHit_.store(true);
         if (!soundParam(index) && !noisyParam(index)) progDirty_.store(true);
         if (index == kPatch) patchHit_.store(true);
+        if (index == kPhScene && !selfWrite_ && !stateBtns_.load()) phSceneHit_.store(true);
     }
-    std::atomic<bool> catHit_{false}, patchHit_{false};
+    std::atomic<bool> catHit_{false}, patchHit_{false}, phSceneHit_{false};
     std::atomic<bool> hit_[kNumParams] = {};
     bool takeHit(int i) { return hit_[i].exchange(false); }
 
@@ -885,7 +902,7 @@ public:
         {
             // PREV / NEXT patch buttons (wrap around inside the category)
             const bool pv = getBool(kPrevPatch), nx = getBool(kNextPatch);
-            if (stateBtns_.exchange(false)) { lastPrev_ = pv; lastNext_ = nx; for (auto& h : hit_) h.store(false); catHit_.store(false); stateJust_ = true; }   // a loaded state is not a button press
+            if (stateBtns_.exchange(false)) { lastPrev_ = pv; lastNext_ = nx; for (auto& h : hit_) h.store(false); catHit_.store(false); phSceneHit_.store(false); stateJust_ = true; }   // a loaded state is not a button press
             const bool goPrev = takeHit(kPrevPatch) || (pv && !lastPrev_);
             const bool goNext = takeHit(kNextPatch) || (nx && !lastNext_);
             if (goPrev || goNext)
@@ -902,11 +919,14 @@ public:
         }
         chordPads(ctx.numFrames);
         browser();
-        const bool hold = getBool(kHold);
+        const bool hold = holdOn();
         if (!hold && lastHold_) { releaseLatched(); }
         lastHold_ = hold;
-        const bool arp = getBool(kArp);
+        const bool phrase = getBool(kPhOn);
+        const bool arp = getBool(kArp) && !phrase;          // the phrase engine takes over from the arp
         if (arp != lastArp_) { lastArp_ = arp; allOff(false); arpStep_ = 0; arpPhase_ = 1.0; }
+        if (phrase != lastPhrase_) { lastPhrase_ = phrase; phraseAllOff(); allOff(false); phStep_ = 0; phPhase_ = 1.0; phBar_ = 0; }
+        if (phSceneHit_.exchange(false)) applyScene(getInt(kPhScene));
         bpm_ = (ctx.transport.valid && ctx.transport.tempoValid && ctx.transport.bpm > 20) ? (float)ctx.transport.bpm : 120.0f;
 
         int ev = 0, f = 0;
@@ -916,6 +936,7 @@ public:
             int end = std::min(ctx.numFrames, f + kSub);
             if (ev < ctx.numMidiEvents && ctx.midi[ev].sampleOffset > f && ctx.midi[ev].sampleOffset < end) end = ctx.midi[ev].sampleOffset;
             if (arp) runArp(end - f);
+            if (phrase) runPhrase(end - f);
             render(L, R, f, end - f);
             f = end;
         }
@@ -1318,19 +1339,21 @@ private:
         }
     }
 
+    bool generating() const { return getBool(kArp) || getBool(kPhOn); }
+    bool holdOn() const { return getBool(kHold) || (getBool(kPhOn) && getBool(kPhLatch)); }
     void keyDown(int note, int vel)
     {
-        const bool hold = getBool(kHold);
+        const bool hold = holdOn();
         if (hold && latchFresh_) { latchClear(); }      // a new chord replaces the latched one
         latchFresh_ = false;
         addHeld(note, vel);
-        if (!getBool(kArp)) startNote(note, vel);
+        if (!generating()) startNote(note, vel);
     }
     void keyUp(int note)
     {
-        const bool hold = getBool(kHold);
+        const bool hold = holdOn();
         removeHeld(note, hold);
-        if (!hold && !getBool(kArp)) stopNote(note);
+        if (!hold && !generating()) stopNote(note);
         if (hold && physicalDown() == 0) latchFresh_ = true;
     }
 
@@ -1355,17 +1378,125 @@ private:
     int physicalDown() const { int c = 0; for (int i = 0; i < heldCount_; ++i) if (heldNotes_[i].down) ++c; return c; }
     void latchClear()
     {
-        for (int i = 0; i < heldCount_; ++i) if (!heldNotes_[i].down && !getBool(kArp)) stopNote(heldNotes_[i].note);
+        for (int i = 0; i < heldCount_; ++i) if (!heldNotes_[i].down && !generating()) stopNote(heldNotes_[i].note);
         int k = 0;
         for (int i = 0; i < heldCount_; ++i) if (heldNotes_[i].down) heldNotes_[k++] = heldNotes_[i];
         heldCount_ = k;
     }
     void releaseLatched()
     {
-        for (int i = 0; i < heldCount_; ++i) if (!heldNotes_[i].down && !getBool(kArp)) stopNote(heldNotes_[i].note);
+        for (int i = 0; i < heldCount_; ++i) if (!heldNotes_[i].down && !generating()) stopNote(heldNotes_[i].note);
         int k = 0;
         for (int i = 0; i < heldCount_; ++i) if (heldNotes_[i].down) heldNotes_[k++] = heldNotes_[i];
         heldCount_ = k; latchFresh_ = true;
+    }
+
+    // ---------------- PHRASE engine: a pattern generator in the spirit of the M3's KARMA (our own design)
+    // Hold a chord; each style turns it into a moving part in time with the MPC. 8 scenes recall
+    // slider sets; the sliders reshape the pattern while it plays.
+    struct PhEv { int note, vel; int startIn, offIn; bool on, used; };
+    PhEv phEv_[96] = {}; bool lastPhrase_ = false; int phStep_ = 0, phBar_ = 0; double phPhase_ = 1.0; uint32_t phRng_ = 777;
+    void phraseAllOff() { for (auto& e : phEv_) { if (e.used && e.on) stopNote(e.note); e.used = false; } }
+    void phAdd(int note, int vel, int delay, int len)
+    {
+        if (note < 0 || note > 127) return;
+        for (auto& e : phEv_) if (!e.used) { e = {note, mpc::clamp(vel, 1, 127), std::max(0, delay), std::max(1, delay + len), false, true}; return; }
+    }
+    void applyScene(int sc)
+    {
+        // rate, swing, length, dynamics, density, range, variation, humanize, rolls
+        static const float S[8][9] = {
+            {2, 0, 80, 60, 50, 1, 0, 10, 0},  {2, 45, 90, 55, 50, 1, 15, 30, 0}, {2, 10, 70, 70, 75, 2, 40, 15, 10}, {2, 0, 120, 50, 25, 1, 10, 10, 0},
+            {2, 15, 85, 60, 55, 3, 60, 15, 0}, {2, 0, 35, 100, 55, 1, 20, 5, 0},  {4, 0, 60, 70, 40, 2, 30, 10, 25}, {0, 20, 140, 45, 45, 1, 10, 20, 0}};
+        const auto& v = S[mpc::clamp(sc, 0, 7)];
+        const int ids[9] = {kPhRate, kPhSwing, kPhLength, kPhDyn, kPhDensity, kPhRange, kPhVariation, kPhHuman, kPhRoll};
+        selfWrite_ = true;
+        for (int k = 0; k < 9; ++k) writeParam(ids[k], v[k]);
+        selfWrite_ = false;
+    }
+    uint32_t hash3(uint32_t a, uint32_t b, uint32_t c) const { uint32_t h = a * 0x9E3779B1u ^ (b + 0x7F4A7C15u) * 0x85EBCA77u ^ (c + 0x165667B1u) * 0xC2B2AE3Du; h ^= h >> 15; h *= 0x2C1B3C6Du; h ^= h >> 12; return h; }
+    float chance(uint32_t a, uint32_t b, uint32_t c) const { return (hash3(a, b, c) & 0xFFFF) / 65535.0f; }
+    void runPhrase(int n)
+    {
+        // run pending events
+        for (auto& e : phEv_)
+        {
+            if (!e.used) continue;
+            if (!e.on && e.startIn <= 0) { startNote(e.note, e.vel); e.on = true; }
+            if (e.on && e.offIn <= 0) { stopNote(e.note); e.used = false; continue; }
+            e.startIn -= n; e.offIn -= n;
+        }
+        static const double perQuarter[5] = {2.0, 3.0, 4.0, 6.0, 8.0};
+        const double stepsPerSec = bpm_ / 60.0 * perQuarter[mpc::clamp(getInt(kPhRate), 0, 4)];
+        const double sw = get(kPhSwing) * 0.01 / 3.0;
+        phPhase_ += stepsPerSec * n / sr_ / ((phStep_ & 1) ? 1.0 + sw : 1.0 - sw);
+        if (phPhase_ < 1.0) return;
+        phPhase_ -= std::floor(phPhase_);
+        if (heldCount_ == 0) { phStep_ = 0; phBar_ = 0; return; }
+        const int stepLen = (int)(sr_ / stepsPerSec);
+        phraseStep(phStep_ % 16, phBar_, stepLen);
+        if (++phStep_ % 16 == 0) ++phBar_;
+    }
+    void phraseStep(int st, int bar, int stepLen)
+    {
+        // the chord, low to high
+        int c[32], nc = 0, baseVel = 0;
+        for (int i = 0; i < heldCount_ && nc < 32; ++i) { c[nc++] = heldNotes_[i].note; baseVel += heldNotes_[i].vel; }
+        for (int i = 1; i < nc; ++i) for (int j = i; j > 0 && c[j - 1] > c[j]; --j) std::swap(c[j], c[j - 1]);
+        baseVel = nc ? baseVel / nc : 100;
+        const int style = mpc::clamp(getInt(kPhStyle), 0, 11);
+        const float dens = get(kPhDensity) * 0.01f, var = get(kPhVariation) * 0.01f, dyn = get(kPhDyn) * 0.01f;
+        const float hum = get(kPhHuman) * 0.01f, roll = get(kPhRoll) * 0.01f, lenK = get(kPhLength) * 0.01f;
+        const int range = mpc::clamp(getInt(kPhRange), 1, 4);
+        // variation: some bars shift the pattern by a step and flip the voicing
+        const bool alt = var > 0.01f && chance(77, (uint32_t)bar, 3) < var;
+        const int s = alt ? (st + 1 + (int)(var * 2.0f)) % 16 : st;
+        // each style: does this step play, how strong (0..1), how long (in steps), and which notes
+        static const uint16_t HITS[12] = {0x4949, 0x4444, 0x4929, 0xFFFF, 0x1141, 0x5151, 0xFFFF, 0xDB6D, 0xAA9A, 0x5555, 0x5555, 0xC111};
+        const float accents[16] = {1.0f, 0.55f, 0.7f, 0.6f, 0.85f, 0.55f, 0.75f, 0.6f, 0.95f, 0.55f, 0.7f, 0.6f, 0.85f, 0.55f, 0.75f, 0.65f};
+        bool hit = (HITS[style] >> s) & 1;
+        if (hit && s % 4 != 0 && dens < 0.5f && chance(11, (uint32_t)bar, (uint32_t)s) > dens * 2.0f) hit = false;            // thinner
+        bool ghost = false;
+        if (!hit && dens > 0.5f && chance(13, (uint32_t)bar, (uint32_t)s) < (dens - 0.5f) * 1.2f) { hit = true; ghost = true; } // busier
+        if (!hit) return;
+        float lvl = 1.0f - dyn + dyn * accents[s];
+        if (ghost) lvl *= 0.55f;
+        auto vel = [&](float k) {
+            float v = baseVel * lvl * k;
+            if (hum > 0) { phRng_ = phRng_ * 1664525u + 1013904223u; v += ((int)(phRng_ >> 24) - 128) / 128.0f * 18.0f * hum; }
+            return mpc::clamp((int)std::lround(v), 1, 127);
+        };
+        auto jitter = [&]() { if (hum <= 0) return 0; phRng_ = phRng_ * 1664525u + 1013904223u; return (int)((phRng_ >> 20) % 4096 / 4096.0f * hum * 0.018f * sr_); };
+        auto len = [&](float steps) { return std::max(16, (int)(stepLen * steps * lenK)); };
+        const int top = c[nc - 1], root = c[0];
+        // the run: chord tones over 'range' octaves
+        int run[128], nr = 0;
+        for (int o = 0; o < range; ++o) for (int i = 0; i < nc && nr < 128; ++i) run[nr++] = c[i] + 12 * o;
+        auto chord = [&](float steps, float k, int from = 0) { const int j = jitter(); for (int i = from; i < nc; ++i) phAdd(c[i] + (alt && i == 0 && nc > 2 ? 12 : 0), vel(k), j, len(steps)); };
+        switch (style)
+        {
+        case 0: chord(1.6f, 1.0f); break;                                                         // Groove Chords
+        case 1: chord(0.45f, 1.0f); break;                                                        // Stabs
+        case 2: { int n = root - 12; if (s % 8 == 6) n += 12; else if (alt && s % 8 == 3) n += 7; phAdd(n, vel(1.1f), jitter(), len(0.9f)); break; } // Bass Line
+        case 3: { const int span = nr > 1 ? 2 * nr - 2 : 1; const int k = (bar * 16 + st) % span; phAdd(run[k < nr ? k : span - k], vel(1.0f), jitter(), len(1.15f)); break; } // Glide Run
+        case 4: { const int gap = (int)(0.018f * sr_); for (int i = 0; i < nc; ++i) phAdd(c[i], vel(1.0f - i * 0.04f), i * gap + jitter(), len(3.0f)); break; }      // Strum Up
+        case 5: { const bool up = (s % 4) == 2; const int gap = (int)(0.014f * sr_);                                                                                // Strum Down-Up
+                  for (int i = 0; i < nc; ++i) { const int idx = up ? i : nc - 1 - i; phAdd(c[idx], vel(up ? 0.75f : 1.0f), i * gap + jitter(), len(1.8f)); } break; }
+        case 6: { const int span = nr > 1 ? 2 * nr - 2 : 1; const int k = (bar * 16 + st) % span; phAdd(run[k < nr ? k : span - k], vel(1.0f), jitter(), len(0.8f)); break; } // Rhythm Arp
+        case 7: chord(0.5f, 1.0f); break;                                                         // Trance Gate
+        case 8: chord(0.3f, s & 1 ? 0.6f : 1.0f, nc > 2 ? nc - 3 : 0); break;                     // Funk Comp: the top three notes
+        case 9: { const int n = (s / 2) % 2 ? root + 12 : root; phAdd(n, vel(1.0f), jitter(), len(1.6f)); if (s % 8 == 0) chord(1.6f, 0.7f, 1); break; } // Bounce Octaves
+        case 10: { static const int pick[8] = {-1, 2, 1, 2, 3, 2, 1, 2};                                                                                          // Ballad Pick
+                   const int p_ = pick[(s / 2) % 8]; const int n = p_ < 0 ? root - 12 : c[std::min(nc - 1, p_)]; phAdd(n, vel(p_ < 0 ? 1.0f : 0.8f), jitter(), len(3.5f)); break; }
+        default: phAdd(top, vel(1.0f), jitter(), len(0.5f)); break;                               // Trap Rolls (rolls below)
+        }
+        // rolls: quick repeats of the top note inside this step
+        const float rollChance = style == 11 ? 0.25f + roll * 0.75f : roll * 0.6f;
+        if (rollChance > 0.01f && chance(17, (uint32_t)bar, (uint32_t)s) < rollChance && (s % 4) >= 2)
+        {
+            const int reps = (chance(19, (uint32_t)bar, (uint32_t)s) < 0.5f) ? 2 : 3;
+            for (int r = 1; r <= reps; ++r) phAdd(top, vel(0.7f), stepLen * r / (reps + 1), std::max(16, stepLen / (reps + 2)));
+        }
     }
 
     // arpeggiator
