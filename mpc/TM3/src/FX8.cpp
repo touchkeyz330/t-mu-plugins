@@ -93,6 +93,7 @@ enum
     kFamily, kBrowseCat, kPresetSel, kCatSel, kFamBtn1, kFamBtn7 = kFamBtn1 + 6, kRow9, kRow16 = kRow9 + 7, kRowBtn9, kRowBtn16 = kRowBtn9 + 7,
     kHdrInfo, kStatus, kCatPage, kPresetPage, kFxOn, kMeterL, kMeterR,
     kPadTrig, kPadBase, kPadLearn,
+    kRow17, kRow24 = kRow17 + 7, kRowBtn17, kRowBtn24 = kRowBtn17 + 7,
     kNumParams
 };
 
@@ -650,7 +651,7 @@ public:
         // browser: family filter, the category being browsed, and the lit rows
         addParam(mpc::intParam("family", "Family", 0, 6, 0));
         addParam(mpc::intParam("browsecat", "Browse Category", 0, std::max(1, (int)catNames.size() - 1), defCat));
-        addParam(mpc::intParam("presetsel", "Sound Row", 0, 16, 16));
+        addParam(mpc::intParam("presetsel", "Sound Row", 0, 24, 24));
         addParam(mpc::intParam("catsel", "Category Row", 0, 8, 8));
         for (int i = 0; i < 7; ++i) addParam(mpc::boolParam((std::string("fambtn") + std::to_string(i + 1)).c_str(), (std::string("Family ") + std::to_string(i + 1)).c_str(), false));
         for (int i = 8; i < 16; ++i) addParam(mpc::floatParam((std::string("row") + std::to_string(i + 1)).c_str(), (std::string("Row ") + std::to_string(i + 1)).c_str(), 0.0f, 1.0f, 0.0f, "", 2));
@@ -666,6 +667,8 @@ public:
         addParam(mpc::boolParam("padtrig", "Pads Play Chords", true));
         addParam(mpc::intParam("padbase", "Pad 1 Note", 0, 120, 36));
         addParam(mpc::boolParam("padlearn", "Pad Learn", false));
+        for (int i = 16; i < 24; ++i) addParam(mpc::floatParam((std::string("row") + std::to_string(i + 1)).c_str(), (std::string("Row ") + std::to_string(i + 1)).c_str(), 0.0f, 1.0f, 0.0f, "", 2));
+        for (int i = 16; i < 24; ++i) addParam(mpc::boolParam((std::string("rowb") + std::to_string(i + 1)).c_str(), (std::string("Row Button ") + std::to_string(i + 1)).c_str(), false));
         buildFamilies();
 
         int count = 0;
@@ -709,7 +712,7 @@ public:
     int lastSyncKey_ = -1;
     static bool soundParam(int i) { return i == kCategory || i == kPatch; }
     static bool noisyParam(int i) { return i == kMeterL || i == kMeterR || i == kStatus || i == kHdrInfo || i == kCatPage || i == kPresetPage ||
-                                           (i >= kRow1 && i <= kRow8) || (i >= kRow9 && i <= kRow16) || (i >= kCatRow1 && i <= kCatRow8) || i == kSearchDisp; }
+                                           (i >= kRow1 && i <= kRow8) || (i >= kRow9 && i <= kRow16) || (i >= kRow17 && i <= kRow24) || (i >= kCatRow1 && i <= kCatRow8) || i == kSearchDisp; }
     void syncPrograms()
     {
         progDirty_.store(false);
@@ -731,7 +734,7 @@ public:
         return i == kPanic || i == kPrevPatch || i == kNextPatch || (i >= kPad1 && i <= kPad8) ||
                (i >= kRowBtn1 && i <= kRowBtn8) || i == kPageUp || i == kPageDown ||
                (i >= kCatBtn1 && i <= kCatBtn8) || i == kCatUp || i == kCatDown || (i >= kKeyA && i <= kKeyClear) ||
-               (i >= kFamBtn1 && i <= kFamBtn7) || (i >= kRowBtn9 && i <= kRowBtn16);
+               (i >= kFamBtn1 && i <= kFamBtn7) || (i >= kRowBtn9 && i <= kRowBtn16) || (i >= kRowBtn17 && i <= kRowBtn24);
     }
     // The MPC can deliver a screen tap's press and its release together, between two process calls,
     // so process() would only ever see 0. Remember every press here, where the host writes it.
@@ -773,6 +776,8 @@ public:
         if (index >= kChordName1 && index <= kChordName8) { out = chordName(index - kChordName1); return true; }
         if (index >= kRow1 && index <= kRow8) { out = rowText(index - kRow1); return true; }
         if (index >= kRow9 && index <= kRow16) { out = rowText(8 + index - kRow9); return true; }
+        if (index >= kRow17 && index <= kRow24) { out = rowText(16 + index - kRow17); return true; }
+        if ((index >= kRowBtn17 && index <= kRowBtn24)) { out = ""; return true; }
         if (index == kHdrInfo) { out = hdrInfo(); return true; }
         if (index == kPadBase) { static const char* nn[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
                                  const int v = (int)std::lround(plain); out = std::string("pad 1 = ") + nn[v % 12] + std::to_string(v / 12 - 2); return true; }
@@ -1755,7 +1760,7 @@ private:
         return false;
     }
     // ---------------- browser (Romulus style: FAMILY | CATEGORY | SOUNDS, 16 sounds a page)
-    static constexpr int kPage = 16;
+    static constexpr int kPage = 24;
     std::vector<int> fam_[7];
     static const char* famName(int f)
     {
@@ -1786,8 +1791,8 @@ private:
     int curFam() const { return mpc::clamp(getInt(kFamily), 0, 6); }
     const std::vector<int>& famList() const { return fam_[curFam()]; }
     int browseCat() const { return cats_.empty() ? 0 : mpc::clamp(getInt(kBrowseCat), 0, (int)cats_.size() - 1); }
-    static int rowParam(int r) { return r < 8 ? kRow1 + r : kRow9 + (r - 8); }
-    static int rowBtnParam(int r) { return r < 8 ? kRowBtn1 + r : kRowBtn9 + (r - 8); }
+    static int rowParam(int r) { return r < 8 ? kRow1 + r : r < 16 ? kRow9 + (r - 8) : kRow17 + (r - 16); }
+    static int rowBtnParam(int r) { return r < 8 ? kRowBtn1 + r : r < 16 ? kRowBtn9 + (r - 8) : kRowBtn17 + (r - 16); }
     // the sound list: a search over every category, or the sounds of the category being browsed
     int countList() const
     {
@@ -1833,7 +1838,7 @@ private:
         const std::string& nm = cats_[(size_t)cat].patches[(size_t)num - 1].name;
         char no[8]; std::snprintf(no, sizeof no, "%03d", num);
         std::string t = searchLen_.load() > 0 ? nm + "  /  " + cats_[(size_t)cat].name : std::string(no) + "    " + nm;
-        if (t.size() > 34) t = t.substr(0, 33) + "~";
+        if (t.size() > 31) t = t.substr(0, 30) + "~";
         return t;
     }
     std::string catRowText(int r) const
