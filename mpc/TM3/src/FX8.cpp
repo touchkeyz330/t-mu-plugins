@@ -61,6 +61,8 @@
 #include <array>
 #include <cctype>
 #include <atomic>
+#include <memory>
+#include <cstdio>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -94,6 +96,7 @@ enum
     kHdrInfo, kStatus, kCatPage, kPresetPage, kFxOn, kMeterL, kMeterR,
     kPadTrig, kPadBase, kPadLearn,
     kRow17, kRow24 = kRow17 + 7, kRowBtn17, kRowBtn24 = kRowBtn17 + 7,
+    kBrowseOpen, kSearchOn, kFamBtn8, kFavBtn1, kFavBtn24 = kFavBtn1 + 23, kFavLit1, kFavLit24 = kFavLit1 + 23,
     kNumParams
 };
 
@@ -649,7 +652,7 @@ public:
         addParam(mpc::floatParam("dlytone", "Delay Tone", 0.0f, 100.0f, 50.0f, "", 0));
         addParam(mpc::floatParam("dlywob", "Delay Wobble", 0.0f, 100.0f, 0.0f, "%", 0));
         // browser: family filter, the category being browsed, and the lit rows
-        addParam(mpc::intParam("family", "Family", 0, 6, 0));
+        addParam(mpc::intParam("family", "Family", 0, 7, 0));
         addParam(mpc::intParam("browsecat", "Browse Category", 0, std::max(1, (int)catNames.size() - 1), defCat));
         addParam(mpc::intParam("presetsel", "Sound Row", 0, 24, 24));
         addParam(mpc::intParam("catsel", "Category Row", 0, 8, 8));
@@ -669,6 +672,13 @@ public:
         addParam(mpc::boolParam("padlearn", "Pad Learn", false));
         for (int i = 16; i < 24; ++i) addParam(mpc::floatParam((std::string("row") + std::to_string(i + 1)).c_str(), (std::string("Row ") + std::to_string(i + 1)).c_str(), 0.0f, 1.0f, 0.0f, "", 2));
         for (int i = 16; i < 24; ++i) addParam(mpc::boolParam((std::string("rowb") + std::to_string(i + 1)).c_str(), (std::string("Row Button ") + std::to_string(i + 1)).c_str(), false));
+        // pop-up browser (opens over any page), search inside it, favorites
+        addParam(mpc::boolParam("browseopen", "Browser Open", false));
+        addParam(mpc::boolParam("searchon", "Search On", false));
+        addParam(mpc::boolParam("fambtn8", "Family 8", false));
+        for (int i = 0; i < 24; ++i) addParam(mpc::boolParam((std::string("favb") + std::to_string(i + 1)).c_str(), (std::string("Fav Button ") + std::to_string(i + 1)).c_str(), false));
+        for (int i = 0; i < 24; ++i) addParam(mpc::boolParam((std::string("favl") + std::to_string(i + 1)).c_str(), (std::string("Fav Lit ") + std::to_string(i + 1)).c_str(), false));
+        loadFavorites();
         buildFamilies();
 
         int count = 0;
@@ -712,7 +722,7 @@ public:
     int lastSyncKey_ = -1;
     static bool soundParam(int i) { return i == kCategory || i == kPatch; }
     static bool noisyParam(int i) { return i == kMeterL || i == kMeterR || i == kStatus || i == kHdrInfo || i == kCatPage || i == kPresetPage ||
-                                           (i >= kRow1 && i <= kRow8) || (i >= kRow9 && i <= kRow16) || (i >= kRow17 && i <= kRow24) || (i >= kCatRow1 && i <= kCatRow8) || i == kSearchDisp; }
+                                           (i >= kRow1 && i <= kRow8) || (i >= kRow9 && i <= kRow16) || (i >= kRow17 && i <= kRow24) || i == kBrowseOpen || i == kSearchOn || (i >= kFavLit1 && i <= kFavLit24) || (i >= kCatRow1 && i <= kCatRow8) || i == kSearchDisp; }
     void syncPrograms()
     {
         progDirty_.store(false);
@@ -734,7 +744,7 @@ public:
         return i == kPanic || i == kPrevPatch || i == kNextPatch || (i >= kPad1 && i <= kPad8) ||
                (i >= kRowBtn1 && i <= kRowBtn8) || i == kPageUp || i == kPageDown ||
                (i >= kCatBtn1 && i <= kCatBtn8) || i == kCatUp || i == kCatDown || (i >= kKeyA && i <= kKeyClear) ||
-               (i >= kFamBtn1 && i <= kFamBtn7) || (i >= kRowBtn9 && i <= kRowBtn16) || (i >= kRowBtn17 && i <= kRowBtn24);
+               (i >= kFamBtn1 && i <= kFamBtn7) || (i >= kRowBtn9 && i <= kRowBtn16) || (i >= kRowBtn17 && i <= kRowBtn24) || i == kFamBtn8 || (i >= kFavBtn1 && i <= kFavBtn24);
     }
     // The MPC can deliver a screen tap's press and its release together, between two process calls,
     // so process() would only ever see 0. Remember every press here, where the host writes it.
@@ -783,7 +793,8 @@ public:
                                  const int v = (int)std::lround(plain); out = std::string("pad 1 = ") + nn[v % 12] + std::to_string(v / 12 - 2); return true; }
         if (index == kStatus) { out = plain >= 0.5f ? "LOADING" : "READY"; return true; }
         if (index == kCatPage) { out = pageText(catTop(), 8, (int)famList().size()); return true; }
-        if (index == kPresetPage) { out = pageText(listTop(), kPage, countList()); return true; }
+        if (index == kPresetPage) { const int n = countList(), t = listTop(); out = n == 0 ? std::string("0 sounds") : std::to_string(t + 1) + "-" + std::to_string(std::min(n, t + kPage)) + " of " + std::to_string(n); return true; }
+        if ((index >= kFavBtn1 && index <= kFavBtn24) || (index >= kFavLit1 && index <= kFavLit24) || index == kFamBtn8) { out = ""; return true; }
         if (index == kFamily) { out = famName((int)std::lround(plain)); return true; }
         if (index == kBrowseCat) { const int c = (int)std::lround(plain); out = (c >= 0 && c < (int)cats_.size()) ? cats_[(size_t)c].name : std::string("-"); return true; }
         if (index == kMeterL || index == kMeterR || (index >= kFamBtn1 && index <= kFamBtn7) || (index >= kRowBtn9 && index <= kRowBtn16) || index == kPresetSel || index == kCatSel) { out = ""; return true; }
@@ -1219,6 +1230,7 @@ private:
                 if (namesNotify_.exchange(false)) for (int i = 0; i < 8; ++i) notifyHostParameterChanged(kChordName1 + i);
                 for (int i = 0; i < kNumParams; ++i) if (notify_[i].exchange(false)) notifyHostParameterChanged(i);
                 if (progDirty_.load()) syncPrograms();
+                if (favDirty_.load()) saveFavorites();
                 {
                     const int key = requestedKey();
                     if (key != lastSyncKey_)
@@ -1761,11 +1773,11 @@ private:
     }
     // ---------------- browser (Romulus style: FAMILY | CATEGORY | SOUNDS, 16 sounds a page)
     static constexpr int kPage = 24;
-    std::vector<int> fam_[7];
+    std::vector<int> fam_[8];
     static const char* famName(int f)
     {
-        static const char* n[7] = {"All Sounds", "Keys", "Basses", "Synths & Pads", "Orchestral", "Guitars & Plucked", "Drums & FX"};
-        return n[mpc::clamp(f, 0, 6)];
+        static const char* n[8] = {"All Sounds", "Keys", "Basses", "Synths & Pads", "Orchestral", "Guitars & Plucked", "Drums & FX", "Favorites"};
+        return n[mpc::clamp(f, 0, 7)];
     }
     void buildFamilies()
     {
@@ -1788,7 +1800,43 @@ private:
         for (int f = 1; f < 7; ++f) for (int c : fam_[f]) if (c == cat) return f;
         return 0;
     }
-    int curFam() const { return mpc::clamp(getInt(kFamily), 0, 6); }
+    int curFam() const { return mpc::clamp(getInt(kFamily), 0, 7); }
+    static constexpr int kFavFam = 7;
+    static int famBtnParam(int f) { return f < 7 ? kFamBtn1 + f : kFamBtn8; }
+    // ---- favorites: one flag per sound, kept in Content/favorites.txt so they follow you to every project
+    std::vector<int> catOff_; std::unique_ptr<std::atomic<uint8_t>[]> fav_; int nSounds_ = 0; std::atomic<bool> favDirty_{false};
+    int flatOf(int cat, int num) const { return (cat >= 0 && cat < (int)catOff_.size()) ? catOff_[(size_t)cat] + num - 1 : -1; }
+    bool isFav(int cat, int num) const { const int k = flatOf(cat, num); return fav_ && k >= 0 && k < nSounds_ && fav_[(size_t)k].load(); }
+    int favCount() const { int n = 0; for (int k = 0; k < nSounds_; ++k) if (fav_[(size_t)k].load()) ++n; return n; }
+    void loadFavorites()
+    {
+        catOff_.clear(); nSounds_ = 0;
+        for (auto& c : cats_) { catOff_.push_back(nSounds_); nSounds_ += (int)c.patches.size(); }
+        fav_.reset(new std::atomic<uint8_t>[(size_t)std::max(1, nSounds_)]);
+        for (int k = 0; k < std::max(1, nSounds_); ++k) fav_[(size_t)k].store(0);
+        std::string text;
+        if (!mpc::readTextFile(mpc::contentPath("favorites.txt"), text)) return;
+        size_t a = 0;
+        while (a < text.size())
+        {
+            size_t b = text.find('\n', a); if (b == std::string::npos) b = text.size();
+            std::string line = text.substr(a, b - a); a = b + 1;
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            const size_t t = line.find('\t'); if (t == std::string::npos) continue;
+            const std::string cn = line.substr(0, t), pn = line.substr(t + 1);
+            for (int c = 0; c < (int)cats_.size(); ++c) if (cats_[(size_t)c].name == cn)
+                for (int p = 0; p < (int)cats_[(size_t)c].patches.size(); ++p) if (cats_[(size_t)c].patches[(size_t)p].name == pn) fav_[(size_t)flatOf(c, p + 1)].store(1);
+        }
+    }
+    void saveFavorites()   // loader thread
+    {
+        favDirty_.store(false);
+        std::string out;
+        for (int c = 0; c < (int)cats_.size(); ++c)
+            for (int p = 0; p < (int)cats_[(size_t)c].patches.size(); ++p)
+                if (isFav(c, p + 1)) out += cats_[(size_t)c].name + "\t" + cats_[(size_t)c].patches[(size_t)p].name + "\n";
+        if (FILE* f = std::fopen(mpc::contentPath("favorites.txt").c_str(), "wb")) { std::fwrite(out.data(), 1, out.size(), f); std::fclose(f); }
+    }
     const std::vector<int>& famList() const { return fam_[curFam()]; }
     int browseCat() const { return cats_.empty() ? 0 : mpc::clamp(getInt(kBrowseCat), 0, (int)cats_.size() - 1); }
     static int rowParam(int r) { return r < 8 ? kRow1 + r : r < 16 ? kRow9 + (r - 8) : kRow17 + (r - 16); }
@@ -1797,7 +1845,8 @@ private:
     int countList() const
     {
         if (cats_.empty()) return 0;
-        if (searchLen_.load() == 0) return (int)cats_[(size_t)browseCat()].patches.size();
+        if (searchLen_.load() == 0)
+            return curFam() == kFavFam ? favCount() : (int)cats_[(size_t)browseCat()].patches.size();
         int c = 0;
         for (const CategoryInfo& ci : cats_) for (const PatchInfo& pi : ci.patches) if (matches(pi.name)) ++c;
         return c;
@@ -1805,6 +1854,14 @@ private:
     bool listItem(int idx, int& cat, int& num) const
     {
         if (cats_.empty() || idx < 0) return false;
+        if (searchLen_.load() == 0 && curFam() == kFavFam)
+        {
+            int c = 0;
+            for (int ci = 0; ci < (int)cats_.size(); ++ci)
+                for (int pi = 0; pi < (int)cats_[(size_t)ci].patches.size(); ++pi)
+                    if (isFav(ci, pi + 1)) { if (c == idx) { cat = ci; num = pi + 1; return true; } ++c; }
+            return false;
+        }
         if (searchLen_.load() == 0)
         {
             cat = browseCat(); num = idx + 1;
@@ -1837,12 +1894,13 @@ private:
             return (r == 0 && countList() == 0) ? std::string("no sounds match") : std::string();
         const std::string& nm = cats_[(size_t)cat].patches[(size_t)num - 1].name;
         char no[8]; std::snprintf(no, sizeof no, "%03d", num);
-        std::string t = searchLen_.load() > 0 ? nm + "  /  " + cats_[(size_t)cat].name : std::string(no) + "    " + nm;
+        std::string t = (searchLen_.load() > 0 || curFam() == kFavFam) ? nm + "  /  " + cats_[(size_t)cat].name : std::string(no) + "    " + nm;
         if (t.size() > 31) t = t.substr(0, 30) + "~";
         return t;
     }
     std::string catRowText(int r) const
     {
+        if (curFam() == kFavFam) return r == 0 ? "Favorites  (" + std::to_string(favCount()) + ")" : std::string();
         const auto& fl = famList();
         const int k = catTop() + r;
         if (k < 0 || k >= (int)fl.size()) return std::string();
@@ -1872,11 +1930,17 @@ private:
     void writeParam(int i, float plain) { setNormalised(i, param(i).toNormalised(plain)); notify_[i].store(true); }
     void nudge(int i) { setNormalised(i, std::fmod(get(i) + 0.37f, 1.0f)); notify_[i].store(true); }
     std::atomic<bool> notify_[kNumParams] = {};
-    bool stateJust_ = false;
+    bool stateJust_ = false, lastSearchOn_ = false;
     int browseKey_ = -1, lastCatSeen_ = -1, lastCurKey_ = -1, lastLoading_ = -1;
     void clearSearch() { if (searchLen_.load() > 0) { searchLen_.store(0); nudge(kSearchDisp); } }
     void showCurrent()   // browse the category of the sound that is playing, on the page that holds it
     {
+        if (curFam() == kFavFam && isFav(curCat(), getInt(kPatch)))   // stay in Favorites, on the page that holds it
+        {
+            int idx = 0;
+            for (int ci = 0; ci < (int)cats_.size(); ++ci) for (int pi = 0; pi < (int)cats_[(size_t)ci].patches.size(); ++pi)
+                if (isFav(ci, pi + 1)) { if (ci == curCat() && pi + 1 == getInt(kPatch)) { writeParam(kBrowseScroll, (float)(idx / kPage * kPage)); return; } ++idx; }
+        }
         const int c = curCat();
         if (getInt(kBrowseCat) != c) writeParam(kBrowseCat, (float)c);
         const int f = curFam();
@@ -1902,10 +1966,14 @@ private:
         if (pressed(kKeyClear)) { if (searchLen_.load() > 0) { searchLen_.store(0); searchChanged = true; } }
         if (searchChanged) { writeParam(kBrowseScroll, 0.0f); nudge(kSearchDisp); }
         // FAMILY
-        for (int f = 0; f < 7; ++f)
-            if (tapped(kFamBtn1 + f))
+        // search on/off (the keyboard shows inside the pop-up); turning it off clears the text
+        { const bool so = getBool(kSearchOn); if (!so && lastSearchOn_ && searchLen_.load() > 0) { searchLen_.store(0); searchChanged = true; } lastSearchOn_ = so; }
+        if (searchChanged) { writeParam(kBrowseScroll, 0.0f); nudge(kSearchDisp); }
+        for (int f = 0; f < 8; ++f)
+            if (tapped(famBtnParam(f)))
             {
                 writeParam(kFamily, (float)f); writeParam(kCatScroll, 0.0f);
+                if (f == kFavFam) { writeParam(kBrowseScroll, 0.0f); clearSearch(); continue; }
                 const auto& fl = fam_[f];
                 bool has = false; for (int x : fl) if (x == browseCat()) has = true;
                 if (!has && !fl.empty()) { writeParam(kBrowseCat, (float)fl[0]); writeParam(kBrowseScroll, 0.0f); }
@@ -1919,7 +1987,7 @@ private:
             if (tapped(kCatBtn1 + r))
             {
                 const int k = catTop() + r;
-                if (k < nfc)
+                if (k < nfc && curFam() != kFavFam)
                 {
                     const int c = famList()[(size_t)k];
                     writeParam(kBrowseCat, (float)c);
@@ -1942,6 +2010,13 @@ private:
                     lastCurKey_ = requestedKey();        // picked from the list: leave the list where it is
                 }
             }
+        // favorite stars
+        for (int r = 0; r < kPage; ++r)
+            if (tapped(kFavBtn1 + r))
+            {
+                int cat = 0, num = 0;
+                if (listItem(listTop() + r, cat, num)) { const int k = flatOf(cat, num); if (k >= 0 && k < nSounds_) { fav_[(size_t)k].store(fav_[(size_t)k].load() ? 0 : 1); favDirty_.store(true); browseKey_ = -3; } }
+            }
         // the sound changed some other way (PREV/NEXT, SOUND knob, a program): follow it
         const int ck = requestedKey();
         if (stateJust_) { stateJust_ = false; lastCurKey_ = ck; }
@@ -1954,7 +2029,14 @@ private:
             int csel = 8;
             const auto& fl = famList();
             for (int r = 0; r < 8; ++r) { const int k = catTop() + r; if (k < (int)fl.size() && fl[(size_t)k] == browseCat()) { csel = r; break; } }
+            if (curFam() == kFavFam) csel = 0;
             if (getInt(kCatSel) != csel) writeParam(kCatSel, (float)csel);
+            for (int r = 0; r < kPage; ++r)
+            {
+                int cat = 0, num = 0;
+                const bool on = listItem(listTop() + r, cat, num) && isFav(cat, num);
+                if (getBool(kFavLit1 + r) != on) writeParam(kFavLit1 + r, on ? 1.0f : 0.0f);
+            }
         }
         // refresh the text displays when anything they show changes (derived from the state, so a
         // re-opened project saves back identically)
