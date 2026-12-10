@@ -9,7 +9,7 @@ Installed zig 0.17.1
 
 [1/7] Native build (for host_sim and testing on this computer)
   [native] compiling 1 source file -> build/native/tm3.so
-  [native] ok (5.1 MB, 34.3s)
+  [native] ok (5.1 MB, 33.9s)
 
 [2/7] Parameter dump (host_sim) -> build/params.json
   building host_sim (first use) -> /home/runner/work/t-mu-plugins/t-mu-plugins/sdk/.sdk-tools/host_sim
@@ -17,11 +17,11 @@ Installed zig 0.17.1
 
 [3/7] arm32 build (MPC Live/X/One (32-bit))
   [arm32] compiling 1 source file -> build/T-MU - VST - TM3/VST/tm3-arm32.so
-  [arm32] ok (404 KB, 27.7s)
+  [arm32] ok (404 KB, 27.0s)
 
 [4/7] arm64 build (MPC Live II/One+/Key 61/X SE/3 (64-bit))
   [arm64] compiling 1 source file -> build/T-MU - VST - TM3/VST/tm3-arm64.so
-  [arm64] ok (489 KB, 30.6s)
+  [arm64] ok (489 KB, 29.5s)
 
 [5/7] Assemble output folder: build/T-MU - VST - TM3/
   copied plugin.json
@@ -757,18 +757,18 @@ Build finished: T-MU - VST - TM3
     Plugin Skins/t3_on.png                   3 KB
     Plugin Skins/t4_off.png                  2 KB
     Plugin Skins/t4_on.png                   3 KB
-    Plugin Skins/tm3_browser.png             102 KB
-    Plugin Skins/tm3_fx.png                  68 KB
-    Plugin Skins/tm3_mix.png                 65 KB
-    Plugin Skins/tm3_phrase.png              65 KB
+    Plugin Skins/tm3_browser.png             90 KB
+    Plugin Skins/tm3_fx.png                  66 KB
+    Plugin Skins/tm3_mix.png                 64 KB
+    Plugin Skins/tm3_phrase.png              64 KB
     Plugin Skins/tm3_search.png              19 KB
-    Plugin Skins/tm3g_adsr.png               104 KB
-    Plugin Skins/tm3g_arpfx.png              102 KB
+    Plugin Skins/tm3g_adsr.png               92 KB
+    Plugin Skins/tm3g_arpfx.png              90 KB
     Plugin Skins/tm3g_browser.png            171 KB
     Plugin Skins/tm3g_fx.png                 138 KB
-    Plugin Skins/tm3g_groove.png             64 KB
-    Plugin Skins/tm3g_morph.png              112 KB
-    Plugin Skins/tm3g_play.png               182 KB
+    Plugin Skins/tm3g_groove.png             63 KB
+    Plugin Skins/tm3g_morph.png              98 KB
+    Plugin Skins/tm3g_play.png               167 KB
     Plugin Skins/vf.png                      190 KB
     Plugin Skins/vfb.png                     162 KB
     Plugin Skins/vfe.png                     199 KB
