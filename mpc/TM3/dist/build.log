@@ -9,7 +9,7 @@ Installed zig 0.17.1
 
 [1/7] Native build (for host_sim and testing on this computer)
   [native] compiling 1 source file -> build/native/tm3.so
-  [native] ok (5.1 MB, 33.9s)
+  [native] ok (5.1 MB, 45.7s)
 
 [2/7] Parameter dump (host_sim) -> build/params.json
   building host_sim (first use) -> /home/runner/work/t-mu-plugins/t-mu-plugins/sdk/.sdk-tools/host_sim
@@ -17,11 +17,11 @@ Installed zig 0.17.1
 
 [3/7] arm32 build (MPC Live/X/One (32-bit))
   [arm32] compiling 1 source file -> build/T-MU - VST - TM3/VST/tm3-arm32.so
-  [arm32] ok (404 KB, 27.0s)
+  [arm32] ok (404 KB, 39.1s)
 
 [4/7] arm64 build (MPC Live II/One+/Key 61/X SE/3 (64-bit))
   [arm64] compiling 1 source file -> build/T-MU - VST - TM3/VST/tm3-arm64.so
-  [arm64] ok (489 KB, 29.5s)
+  [arm64] ok (489 KB, 42.1s)
 
 [5/7] Assemble output folder: build/T-MU - VST - TM3/
   copied plugin.json
@@ -48,26 +48,90 @@ OK     manufacturer matches the binary (T-MU)
 OK     kind matches the binary (instrument)
 OK     numInputs matches the binary (0)
 OK     numOutputs matches the binary (2)
-WARN   Tab "PLAY": Q-Link rectangle 1 sits unevenly around its controls (gaps left 1, top 8, right 1, bottom 38 px); give it the same gap on every side
-WARN   Tab "PLAY": Q-Link rectangle 2 sits unevenly around its controls (gaps left 1, top 8, right 7, bottom 38 px); give it the same gap on every side
-WARN   Tab "PLAY": Q-Link rectangle 4 sits unevenly around its controls (gaps left 12, top 32, right 5, bottom 14 px); give it the same gap on every side
-WARN   Tab "MORPH": Q-Link rectangle 1 sits unevenly around its controls (gaps left 22, top 29, right 22, bottom 0 px); give it the same gap on every side
-WARN   Tab "MORPH": Q-Link rectangle 2 sits unevenly around its controls (gaps left 22, top 29, right 22, bottom 4 px); give it the same gap on every side
-WARN   Tab "MORPH": Q-Link rectangle 4 sits unevenly around its controls (gaps left 34, top 72, right 34, bottom 110 px); give it the same gap on every side
-WARN   Tab "ADSR": Q-Link rectangle 1 sits unevenly around its controls (gaps left 38, top 14, right 39, bottom 32 px); give it the same gap on every side
-WARN   Tab "ADSR": Q-Link rectangle 2 sits unevenly around its controls (gaps left 38, top 14, right 39, bottom 32 px); give it the same gap on every side
-WARN   Tab "ADSR": Q-Link rectangle 3 sits unevenly around its controls (gaps left 110, top 50, right 58, bottom 36 px); give it the same gap on every side
-WARN   Tab "ADSR": Q-Link rectangle 4 sits unevenly around its controls (gaps left 50, top 50, right 48, bottom 36 px); give it the same gap on every side
-WARN   Tab "ARP & FX": Q-Link rectangle 1 sits unevenly around its controls (gaps left 22, top 36, right 58, bottom 28 px); give it the same gap on every side
-WARN   Tab "ARP & FX": Q-Link rectangle 2 sits unevenly around its controls (gaps left 22, top 36, right 66, bottom 94 px); give it the same gap on every side
-WARN   Tab "ARP & FX": Q-Link rectangle 4 sits unevenly around its controls (gaps left 124, top 76, right 84, bottom 74 px); give it the same gap on every side
+WARN   Tab "PLAY": Q-Link rectangle 1 cuts through the control "tone2__k" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "PLAY": Q-Link rectangle 1 cuts through the control "v4" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "PLAY": Q-Link rectangle 1 sits unevenly around its controls (gaps left 53, top 2, right 1, bottom 16 px); give it the same gap on every side
+WARN   Tab "PLAY": Q-Link rectangle 2 cuts through the control "tone2__k" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "PLAY": Q-Link rectangle 2 cuts through the control "tone4__k" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "PLAY": Q-Link rectangle 2 cuts through the control "v4" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "PLAY": Q-Link rectangle 2 cuts through the control "v10" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "PLAY": Q-Link rectangle 2 cuts through the control "vf__k" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "PLAY": Q-Link rectangle 2 sits unevenly around its controls (gaps left 2, top 2, right 22, bottom 16 px); give it the same gap on every side
+WARN   Tab "PLAY": Q-Link rectangle 3 cuts through the control "jog__k" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "PLAY": Q-Link rectangle 3 cuts through the control "menu__k" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "PLAY": Q-Link rectangle 3 cuts through the control "bprev_s__k" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "PLAY": Q-Link rectangle 3 cuts through the control "bnext_s__k" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "PLAY": Q-Link rectangle 3 cuts through the control "menu__k" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "PLAY": Q-Link rectangle 3 cuts through the control "menu__k" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "PLAY": Q-Link rectangle 3 cuts through the control "menu__k" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "PLAY": Q-Link rectangle 3 cuts through the control "ksv__k" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "PLAY": Q-Link rectangle 4 cuts through the control "esc6" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "PLAY": Q-Link rectangle 4 cuts through the control "esc7" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "PLAY": Q-Link rectangle 4 cuts through the control "menu__k" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "PLAY": Q-Link rectangle 4 cuts through the control "menu__k" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "PLAY": Q-Link rectangle 4 cuts through the control "menu__k" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "PLAY": Q-Link rectangle 4 cuts through the control "ksv__k" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "PLAY": Q-Link rectangle 4 cuts through the control "ksv__k" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "PLAY": Q-Link rectangle 4 sits unevenly around its controls (gaps left 7, top 243, right 57, bottom 3 px); give it the same gap on every side
+WARN   Tab "MORPH": Q-Link rectangle 1 cuts through the control "ebrowse" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "MORPH": Q-Link rectangle 1 cuts through the control "v" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "MORPH": Q-Link rectangle 1 cuts through the control "kv__k" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "MORPH": Q-Link rectangle 1 cuts through the control "kv__k" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "MORPH": Q-Link rectangle 1 sits unevenly around its controls (gaps left 73, top 73, right 19, bottom 113 px); give it the same gap on every side
+WARN   Tab "MORPH": Q-Link rectangle 2 cuts through the control "esl" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "MORPH": Q-Link rectangle 2 cuts through the control "esl" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "MORPH": Q-Link rectangle 2 cuts through the control "esl" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "MORPH": Q-Link rectangle 2 cuts through the control "esl" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "MORPH": Q-Link rectangle 2 cuts through the control "esl" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "MORPH": Q-Link rectangle 2 cuts through the control "esl" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "MORPH": Q-Link rectangle 2 cuts through the control "esl" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "MORPH": Q-Link rectangle 2 cuts through the control "esl" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "MORPH": Q-Link rectangle 2 cuts through the control "esc4" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "MORPH": Q-Link rectangle 2 cuts through the control "esc5" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "MORPH": Q-Link rectangle 2 cuts through the control "esc7" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "MORPH": Q-Link rectangle 2 sits unevenly around its controls (gaps left 19, top 8, right 48, bottom 0 px); give it the same gap on every side
+WARN   Tab "MORPH": Q-Link rectangle 3 cuts through the control "v27" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "MORPH": Q-Link rectangle 3 cuts through the control "v28" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "MORPH": Q-Link rectangle 3 cuts through the control "v30" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "MORPH": Q-Link rectangle 3 sits unevenly around its controls (gaps left 73, top 50, right 37, bottom 26 px); give it the same gap on every side
+WARN   Tab "MORPH": Q-Link rectangle 4 cuts through the control "v31" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "MORPH": Q-Link rectangle 4 sits unevenly around its controls (gaps left 13, top 89, right 84, bottom 99 px); give it the same gap on every side
+WARN   Tab "ADSR": Q-Link rectangle 1 cuts through the control "bampmode__k" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "ADSR": Q-Link rectangle 1 sits unevenly around its controls (gaps left 86, top 50, right 34, bottom 15 px); give it the same gap on every side
+WARN   Tab "ADSR": Q-Link rectangle 2 cuts through the control "bfenvmode__k" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "ADSR": Q-Link rectangle 2 sits unevenly around its controls (gaps left 33, top 50, right 87, bottom 15 px); give it the same gap on every side
+WARN   Tab "ADSR": Q-Link rectangle 3 sits unevenly around its controls (gaps left 153, top 57, right 65, bottom 31 px); give it the same gap on every side
+WARN   Tab "ADSR": Q-Link rectangle 4 sits unevenly around its controls (gaps left 32, top 57, right 96, bottom 31 px); give it the same gap on every side
+WARN   Tab "ARP & FX": Q-Link rectangle 1 cuts through the control "ebrowse" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "ARP & FX": Q-Link rectangle 1 cuts through the control "v" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "ARP & FX": Q-Link rectangle 1 sits unevenly around its controls (gaps left 73, top 79, right 52, bottom 0 px); give it the same gap on every side
+WARN   Tab "ARP & FX": Q-Link rectangle 2 cuts through the control "esl" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "ARP & FX": Q-Link rectangle 2 cuts through the control "esl" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "ARP & FX": Q-Link rectangle 2 cuts through the control "esl" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "ARP & FX": Q-Link rectangle 2 cuts through the control "esl" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "ARP & FX": Q-Link rectangle 2 cuts through the control "esl" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "ARP & FX": Q-Link rectangle 2 cuts through the control "esl" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "ARP & FX": Q-Link rectangle 2 cuts through the control "esl" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "ARP & FX": Q-Link rectangle 2 cuts through the control "esl" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "ARP & FX": Q-Link rectangle 2 cuts through the control "esc4" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "ARP & FX": Q-Link rectangle 2 cuts through the control "esc5" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "ARP & FX": Q-Link rectangle 2 cuts through the control "esc7" (it overlaps it but does not enclose it). Make the rectangle enclose the whole group, or move the control.
+WARN   Tab "ARP & FX": Q-Link rectangle 2 sits unevenly around its controls (gaps left 19, top 8, right 48, bottom 60 px); give it the same gap on every side
+WARN   Tab "ARP & FX": Q-Link rectangle 3 sits unevenly around its controls (gaps left 148, top 93, right 91, bottom 66 px); give it the same gap on every side
+WARN   Tab "ARP & FX": Q-Link rectangle 4 sits unevenly around its controls (gaps left 113, top 93, right 130, bottom 66 px); give it the same gap on every side
 OK     TUI.json: all parameter handles are within 0..298
 OK     TUI.json: image b_ampmode_off.png present
+OK     TUI.json: image b_ampmode_off_k123x48.png present
 OK     TUI.json: image b_ampmode_on.png present
+OK     TUI.json: image b_ampmode_on_k123x48.png present
 OK     TUI.json: image b_arp_off.png present
+OK     TUI.json: image b_arp_off_k119x51.png present
 OK     TUI.json: image b_arp_on.png present
+OK     TUI.json: image b_arp_on_k119x51.png present
 OK     TUI.json: image b_arp_s_off.png present
+OK     TUI.json: image b_arp_s_off_k59x42.png present
 OK     TUI.json: image b_arp_s_on.png present
+OK     TUI.json: image b_arp_s_on_k59x42.png present
 OK     TUI.json: image b_browse_off.png present
 OK     TUI.json: image b_browse_on.png present
 OK     TUI.json: image b_cdn_off.png present
@@ -75,15 +139,25 @@ OK     TUI.json: image b_cdn_on.png present
 OK     TUI.json: image b_cup_off.png present
 OK     TUI.json: image b_cup_on.png present
 OK     TUI.json: image b_fenvmode_off.png present
+OK     TUI.json: image b_fenvmode_off_k123x48.png present
 OK     TUI.json: image b_fenvmode_on.png present
+OK     TUI.json: image b_fenvmode_on_k123x48.png present
 OK     TUI.json: image b_fxon_off.png present
+OK     TUI.json: image b_fxon_off_k119x51.png present
 OK     TUI.json: image b_fxon_on.png present
+OK     TUI.json: image b_fxon_on_k119x51.png present
 OK     TUI.json: image b_hold_off.png present
+OK     TUI.json: image b_hold_off_k119x51.png present
 OK     TUI.json: image b_hold_on.png present
+OK     TUI.json: image b_hold_on_k119x51.png present
 OK     TUI.json: image b_hold_s_off.png present
+OK     TUI.json: image b_hold_s_off_k59x42.png present
 OK     TUI.json: image b_hold_s_on.png present
+OK     TUI.json: image b_hold_s_on_k59x42.png present
 OK     TUI.json: image b_hwpads_off.png present
+OK     TUI.json: image b_hwpads_off_k121x24.png present
 OK     TUI.json: image b_hwpads_on.png present
+OK     TUI.json: image b_hwpads_on_k121x24.png present
 OK     TUI.json: image b_kback_off.png present
 OK     TUI.json: image b_kback_on.png present
 OK     TUI.json: image b_kclear_off.png present
@@ -93,9 +167,13 @@ OK     TUI.json: image b_kspace_on.png present
 OK     TUI.json: image b_next_off.png present
 OK     TUI.json: image b_next_on.png present
 OK     TUI.json: image b_next_s_off.png present
+OK     TUI.json: image b_next_s_off_k75x37.png present
 OK     TUI.json: image b_next_s_on.png present
+OK     TUI.json: image b_next_s_on_k75x37.png present
 OK     TUI.json: image b_padlearn_off.png present
+OK     TUI.json: image b_padlearn_off_k68x24.png present
 OK     TUI.json: image b_padlearn_on.png present
+OK     TUI.json: image b_padlearn_on_k68x24.png present
 OK     TUI.json: image b_panic_off.png present
 OK     TUI.json: image b_panic_on.png present
 OK     TUI.json: image b_pdn_off.png present
@@ -103,30 +181,82 @@ OK     TUI.json: image b_pdn_on.png present
 OK     TUI.json: image b_prev_off.png present
 OK     TUI.json: image b_prev_on.png present
 OK     TUI.json: image b_prev_s_off.png present
+OK     TUI.json: image b_prev_s_off_k75x37.png present
 OK     TUI.json: image b_prev_s_on.png present
+OK     TUI.json: image b_prev_s_on_k75x37.png present
 OK     TUI.json: image b_pup_off.png present
 OK     TUI.json: image b_pup_on.png present
 OK     TUI.json: image b_split_off.png present
+OK     TUI.json: image b_split_off_k119x51.png present
 OK     TUI.json: image b_split_on.png present
+OK     TUI.json: image b_split_on_k119x51.png present
 OK     TUI.json: image b_split_s_off.png present
+OK     TUI.json: image b_split_s_off_k59x42.png present
 OK     TUI.json: image b_split_s_on.png present
+OK     TUI.json: image b_split_s_on_k59x42.png present
 OK     TUI.json: image b_steps_off.png present
+OK     TUI.json: image b_steps_off_k119x51.png present
 OK     TUI.json: image b_steps_on.png present
+OK     TUI.json: image b_steps_on_k119x51.png present
 OK     TUI.json: image crow_off.png present
 OK     TUI.json: image crow_on.png present
+OK     TUI.json: image earp_off.png present
+OK     TUI.json: image earp_on.png present
+OK     TUI.json: image ebrowse_off.png present
+OK     TUI.json: image ebrowse_on.png present
+OK     TUI.json: image edn_off.png present
+OK     TUI.json: image edn_on.png present
+OK     TUI.json: image ehold_off.png present
+OK     TUI.json: image ehold_on.png present
+OK     TUI.json: image elat_off.png present
+OK     TUI.json: image elat_on.png present
+OK     TUI.json: image ephr_off.png present
+OK     TUI.json: image ephr_on.png present
+OK     TUI.json: image esc0_off.png present
+OK     TUI.json: image esc0_on.png present
+OK     TUI.json: image esc1_off.png present
+OK     TUI.json: image esc1_on.png present
+OK     TUI.json: image esc2_off.png present
+OK     TUI.json: image esc2_on.png present
+OK     TUI.json: image esc3_off.png present
+OK     TUI.json: image esc3_on.png present
+OK     TUI.json: image esc4_off.png present
+OK     TUI.json: image esc4_on.png present
+OK     TUI.json: image esc5_off.png present
+OK     TUI.json: image esc5_on.png present
+OK     TUI.json: image esc6_off.png present
+OK     TUI.json: image esc6_on.png present
+OK     TUI.json: image esc7_off.png present
+OK     TUI.json: image esc7_on.png present
+OK     TUI.json: image esl.png present
+OK     TUI.json: image eup_off.png present
+OK     TUI.json: image eup_on.png present
 OK     TUI.json: image fmorph.png present
+OK     TUI.json: image fmorph_k188x29.png present
 OK     TUI.json: image fmorph_l.png present
+OK     TUI.json: image fmorph_l_k518x42.png present
 OK     TUI.json: image ftype.png present
+OK     TUI.json: image ftype_k710x37.png present
 OK     TUI.json: image fwave.png present
+OK     TUI.json: image fwave_k188x29.png present
 OK     TUI.json: image fwave_l.png present
+OK     TUI.json: image fwave_l_k518x42.png present
 OK     TUI.json: image jog.png present
+OK     TUI.json: image jog_k137x137.png present
 OK     TUI.json: image k40.png present
+OK     TUI.json: image k40_k37x37.png present
 OK     TUI.json: image k40b.png present
+OK     TUI.json: image k40b_k37x37.png present
 OK     TUI.json: image k40v.png present
+OK     TUI.json: image k40v_k37x37.png present
 OK     TUI.json: image k40vb.png present
+OK     TUI.json: image k40vb_k37x37.png present
 OK     TUI.json: image k64.png present
+OK     TUI.json: image k64_k59x59.png present
 OK     TUI.json: image k64b.png present
+OK     TUI.json: image k64b_k59x59.png present
 OK     TUI.json: image k96.png present
+OK     TUI.json: image k96_k88x88.png present
 OK     TUI.json: image k96b.png present
 OK     TUI.json: image keyA_off.png present
 OK     TUI.json: image keyA_on.png present
@@ -181,23 +311,41 @@ OK     TUI.json: image keyY_on.png present
 OK     TUI.json: image keyZ_off.png present
 OK     TUI.json: image keyZ_on.png present
 OK     TUI.json: image kv.png present
+OK     TUI.json: image kv_k59x59.png present
 OK     TUI.json: image kvb.png present
+OK     TUI.json: image kvb_k59x59.png present
 OK     TUI.json: image pad1_off.png present
+OK     TUI.json: image pad1_off_k110x95.png present
 OK     TUI.json: image pad1_on.png present
+OK     TUI.json: image pad1_on_k110x95.png present
 OK     TUI.json: image pad2_off.png present
+OK     TUI.json: image pad2_off_k110x95.png present
 OK     TUI.json: image pad2_on.png present
+OK     TUI.json: image pad2_on_k110x95.png present
 OK     TUI.json: image pad3_off.png present
+OK     TUI.json: image pad3_off_k110x95.png present
 OK     TUI.json: image pad3_on.png present
+OK     TUI.json: image pad3_on_k110x95.png present
 OK     TUI.json: image pad4_off.png present
+OK     TUI.json: image pad4_off_k110x95.png present
 OK     TUI.json: image pad4_on.png present
+OK     TUI.json: image pad4_on_k110x95.png present
 OK     TUI.json: image pad5_off.png present
+OK     TUI.json: image pad5_off_k110x95.png present
 OK     TUI.json: image pad5_on.png present
+OK     TUI.json: image pad5_on_k110x95.png present
 OK     TUI.json: image pad6_off.png present
+OK     TUI.json: image pad6_off_k110x95.png present
 OK     TUI.json: image pad6_on.png present
+OK     TUI.json: image pad6_on_k110x95.png present
 OK     TUI.json: image pad7_off.png present
+OK     TUI.json: image pad7_off_k110x95.png present
 OK     TUI.json: image pad7_on.png present
+OK     TUI.json: image pad7_on_k110x95.png present
 OK     TUI.json: image pad8_off.png present
+OK     TUI.json: image pad8_off_k110x95.png present
 OK     TUI.json: image pad8_on.png present
+OK     TUI.json: image pad8_on_k110x95.png present
 OK     TUI.json: image pbg.png present
 OK     TUI.json: image pbg_close.png present
 OK     TUI.json: image pcards.png present
@@ -220,25 +368,45 @@ OK     TUI.json: image pfam5.png present
 OK     TUI.json: image pfam6.png present
 OK     TUI.json: image pfam7.png present
 OK     TUI.json: image phlatch_off.png present
+OK     TUI.json: image phlatch_off_k137x51.png present
 OK     TUI.json: image phlatch_on.png present
+OK     TUI.json: image phlatch_on_k137x51.png present
 OK     TUI.json: image phon_off.png present
+OK     TUI.json: image phon_off_k137x51.png present
 OK     TUI.json: image phon_on.png present
+OK     TUI.json: image phon_on_k137x51.png present
 OK     TUI.json: image phsc0_off.png present
+OK     TUI.json: image phsc0_off_k121x51.png present
 OK     TUI.json: image phsc0_on.png present
+OK     TUI.json: image phsc0_on_k121x51.png present
 OK     TUI.json: image phsc1_off.png present
+OK     TUI.json: image phsc1_off_k121x51.png present
 OK     TUI.json: image phsc1_on.png present
+OK     TUI.json: image phsc1_on_k121x51.png present
 OK     TUI.json: image phsc2_off.png present
+OK     TUI.json: image phsc2_off_k121x51.png present
 OK     TUI.json: image phsc2_on.png present
+OK     TUI.json: image phsc2_on_k121x51.png present
 OK     TUI.json: image phsc3_off.png present
+OK     TUI.json: image phsc3_off_k121x51.png present
 OK     TUI.json: image phsc3_on.png present
+OK     TUI.json: image phsc3_on_k121x51.png present
 OK     TUI.json: image phsc4_off.png present
+OK     TUI.json: image phsc4_off_k121x51.png present
 OK     TUI.json: image phsc4_on.png present
+OK     TUI.json: image phsc4_on_k121x51.png present
 OK     TUI.json: image phsc5_off.png present
+OK     TUI.json: image phsc5_off_k121x51.png present
 OK     TUI.json: image phsc5_on.png present
+OK     TUI.json: image phsc5_on_k121x51.png present
 OK     TUI.json: image phsc6_off.png present
+OK     TUI.json: image phsc6_off_k121x51.png present
 OK     TUI.json: image phsc6_on.png present
+OK     TUI.json: image phsc6_on_k121x51.png present
 OK     TUI.json: image phsc7_off.png present
+OK     TUI.json: image phsc7_off_k121x51.png present
 OK     TUI.json: image phsc7_on.png present
+OK     TUI.json: image phsc7_on_k121x51.png present
 OK     TUI.json: image pkeys_bg.png present
 OK     TUI.json: image psearch_off.png present
 OK     TUI.json: image psearch_on.png present
@@ -389,30 +557,42 @@ OK     TUI.json: image rsnd9.png present
 OK     TUI.json: image rspace_off.png present
 OK     TUI.json: image rspace_on.png present
 OK     TUI.json: image t1_off.png present
+OK     TUI.json: image t1_off_k77x37.png present
 OK     TUI.json: image t1_on.png present
+OK     TUI.json: image t1_on_k77x37.png present
 OK     TUI.json: image t2_off.png present
+OK     TUI.json: image t2_off_k77x37.png present
 OK     TUI.json: image t2_on.png present
+OK     TUI.json: image t2_on_k77x37.png present
 OK     TUI.json: image t3_off.png present
+OK     TUI.json: image t3_off_k77x37.png present
 OK     TUI.json: image t3_on.png present
+OK     TUI.json: image t3_on_k77x37.png present
 OK     TUI.json: image t4_off.png present
+OK     TUI.json: image t4_off_k77x37.png present
 OK     TUI.json: image t4_on.png present
-OK     TUI.json: image tm3_browser.png present
-OK     TUI.json: image tm3_fx.png present
-OK     TUI.json: image tm3_mix.png present
-OK     TUI.json: image tm3_phrase.png present
-OK     TUI.json: image tm3g_adsr.png present
-OK     TUI.json: image tm3g_arpfx.png present
-OK     TUI.json: image tm3g_groove.png present
-OK     TUI.json: image tm3g_morph.png present
-OK     TUI.json: image tm3g_play.png present
+OK     TUI.json: image t4_on_k77x37.png present
+OK     TUI.json: image tm3_browser_ed.png present
+OK     TUI.json: image tm3_fx_ed.png present
+OK     TUI.json: image tm3_mix_ed.png present
+OK     TUI.json: image tm3_phrase_ed.png present
+OK     TUI.json: image tm3g_adsr_ed.png present
+OK     TUI.json: image tm3g_arpfx_ed.png present
+OK     TUI.json: image tm3g_groove_ed.png present
+OK     TUI.json: image tm3g_morph_ed.png present
+OK     TUI.json: image tm3g_play_ed.png present
 OK     TUI.json: image vf.png present
+OK     TUI.json: image vf_k27x196.png present
 OK     TUI.json: image vfb.png present
+OK     TUI.json: image vfb_k27x196.png present
 OK     TUI.json: image vfe.png present
+OK     TUI.json: image vfe_k33x188.png present
 OK     TUI.json: image vfev.png present
+OK     TUI.json: image vfev_k33x188.png present
 OK     TUI.json: 9 tabs
 OK     Q-Links.json: 9 tab maps, all values in range
 OK     version.xml uiversion 0.1.0.0
-0 errors, 13 warnings
+0 errors, 71 warnings
 
 ========================================================================
 Build finished: T-MU - VST - TM3
@@ -420,13 +600,19 @@ Build finished: T-MU - VST - TM3
     plugin.json                              423 B
     version.xml                              152 B
     Plugin Skins/Q-Links.json                4 KB
-    Plugin Skins/TUI.json                    783 KB
+    Plugin Skins/TUI.json                    1022 KB
     Plugin Skins/b_ampmode_off.png           3 KB
+    Plugin Skins/b_ampmode_off_k123x48.png   3 KB
     Plugin Skins/b_ampmode_on.png            4 KB
+    Plugin Skins/b_ampmode_on_k123x48.png    4 KB
     Plugin Skins/b_arp_off.png               3 KB
+    Plugin Skins/b_arp_off_k119x51.png       3 KB
     Plugin Skins/b_arp_on.png                4 KB
+    Plugin Skins/b_arp_on_k119x51.png        4 KB
     Plugin Skins/b_arp_s_off.png             2 KB
+    Plugin Skins/b_arp_s_off_k59x42.png      2 KB
     Plugin Skins/b_arp_s_on.png              3 KB
+    Plugin Skins/b_arp_s_on_k59x42.png       3 KB
     Plugin Skins/b_browse_off.png            3 KB
     Plugin Skins/b_browse_on.png             3 KB
     Plugin Skins/b_cdn_off.png               3 KB
@@ -434,15 +620,25 @@ Build finished: T-MU - VST - TM3
     Plugin Skins/b_cup_off.png               2 KB
     Plugin Skins/b_cup_on.png                3 KB
     Plugin Skins/b_fenvmode_off.png          4 KB
+    Plugin Skins/b_fenvmode_off_k123x48.png  4 KB
     Plugin Skins/b_fenvmode_on.png           5 KB
+    Plugin Skins/b_fenvmode_on_k123x48.png   5 KB
     Plugin Skins/b_fxon_off.png              3 KB
+    Plugin Skins/b_fxon_off_k119x51.png      4 KB
     Plugin Skins/b_fxon_on.png               4 KB
+    Plugin Skins/b_fxon_on_k119x51.png       5 KB
     Plugin Skins/b_hold_off.png              3 KB
+    Plugin Skins/b_hold_off_k119x51.png      3 KB
     Plugin Skins/b_hold_on.png               4 KB
+    Plugin Skins/b_hold_on_k119x51.png       4 KB
     Plugin Skins/b_hold_s_off.png            2 KB
+    Plugin Skins/b_hold_s_off_k59x42.png     2 KB
     Plugin Skins/b_hold_s_on.png             3 KB
+    Plugin Skins/b_hold_s_on_k59x42.png      3 KB
     Plugin Skins/b_hwpads_off.png            2 KB
+    Plugin Skins/b_hwpads_off_k121x24.png    3 KB
     Plugin Skins/b_hwpads_on.png             2 KB
+    Plugin Skins/b_hwpads_on_k121x24.png     3 KB
     Plugin Skins/b_kback_off.png             3 KB
     Plugin Skins/b_kback_on.png              4 KB
     Plugin Skins/b_kclear_off.png            3 KB
@@ -452,9 +648,13 @@ Build finished: T-MU - VST - TM3
     Plugin Skins/b_next_off.png              3 KB
     Plugin Skins/b_next_on.png               3 KB
     Plugin Skins/b_next_s_off.png            2 KB
+    Plugin Skins/b_next_s_off_k75x37.png     2 KB
     Plugin Skins/b_next_s_on.png             3 KB
+    Plugin Skins/b_next_s_on_k75x37.png      3 KB
     Plugin Skins/b_padlearn_off.png          1 KB
+    Plugin Skins/b_padlearn_off_k68x24.png   2 KB
     Plugin Skins/b_padlearn_on.png           1 KB
+    Plugin Skins/b_padlearn_on_k68x24.png    2 KB
     Plugin Skins/b_panic_off.png             3 KB
     Plugin Skins/b_panic_on.png              3 KB
     Plugin Skins/b_pdn_off.png               4 KB
@@ -462,30 +662,82 @@ Build finished: T-MU - VST - TM3
     Plugin Skins/b_prev_off.png              3 KB
     Plugin Skins/b_prev_on.png               3 KB
     Plugin Skins/b_prev_s_off.png            2 KB
+    Plugin Skins/b_prev_s_off_k75x37.png     2 KB
     Plugin Skins/b_prev_s_on.png             3 KB
+    Plugin Skins/b_prev_s_on_k75x37.png      3 KB
     Plugin Skins/b_pup_off.png               3 KB
     Plugin Skins/b_pup_on.png                4 KB
     Plugin Skins/b_split_off.png             3 KB
+    Plugin Skins/b_split_off_k119x51.png     3 KB
     Plugin Skins/b_split_on.png              4 KB
+    Plugin Skins/b_split_on_k119x51.png      4 KB
     Plugin Skins/b_split_s_off.png           2 KB
+    Plugin Skins/b_split_s_off_k59x42.png    2 KB
     Plugin Skins/b_split_s_on.png            3 KB
+    Plugin Skins/b_split_s_on_k59x42.png     3 KB
     Plugin Skins/b_steps_off.png             3 KB
+    Plugin Skins/b_steps_off_k119x51.png     4 KB
     Plugin Skins/b_steps_on.png              3 KB
+    Plugin Skins/b_steps_on_k119x51.png      5 KB
     Plugin Skins/crow_off.png                837 B
     Plugin Skins/crow_on.png                 2 KB
+    Plugin Skins/earp_off.png                785 B
+    Plugin Skins/earp_on.png                 798 B
+    Plugin Skins/ebrowse_off.png             2 KB
+    Plugin Skins/ebrowse_on.png              2 KB
+    Plugin Skins/edn_off.png                 323 B
+    Plugin Skins/edn_on.png                  298 B
+    Plugin Skins/ehold_off.png               854 B
+    Plugin Skins/ehold_on.png                867 B
+    Plugin Skins/elat_off.png                952 B
+    Plugin Skins/elat_on.png                 973 B
+    Plugin Skins/ephr_off.png                1 KB
+    Plugin Skins/ephr_on.png                 1 KB
+    Plugin Skins/esc0_off.png                345 B
+    Plugin Skins/esc0_on.png                 326 B
+    Plugin Skins/esc1_off.png                452 B
+    Plugin Skins/esc1_on.png                 453 B
+    Plugin Skins/esc2_off.png                474 B
+    Plugin Skins/esc2_on.png                 473 B
+    Plugin Skins/esc3_off.png                404 B
+    Plugin Skins/esc3_on.png                 400 B
+    Plugin Skins/esc4_off.png                461 B
+    Plugin Skins/esc4_on.png                 443 B
+    Plugin Skins/esc5_off.png                486 B
+    Plugin Skins/esc5_on.png                 463 B
+    Plugin Skins/esc6_off.png                384 B
+    Plugin Skins/esc6_on.png                 362 B
+    Plugin Skins/esc7_off.png                489 B
+    Plugin Skins/esc7_on.png                 474 B
+    Plugin Skins/esl.png                     41 KB
+    Plugin Skins/eup_off.png                 319 B
+    Plugin Skins/eup_on.png                  283 B
     Plugin Skins/fmorph.png                  179 KB
+    Plugin Skins/fmorph_k188x29.png          223 KB
     Plugin Skins/fmorph_l.png                500 KB
+    Plugin Skins/fmorph_l_k518x42.png        513 KB
     Plugin Skins/ftype.png                   477 KB
+    Plugin Skins/ftype_k710x37.png           501 KB
     Plugin Skins/fwave.png                   131 KB
+    Plugin Skins/fwave_k188x29.png           210 KB
     Plugin Skins/fwave_l.png                 465 KB
+    Plugin Skins/fwave_l_k518x42.png         468 KB
     Plugin Skins/jog.png                     3.9 MB
+    Plugin Skins/jog_k137x137.png            3.5 MB
     Plugin Skins/k40.png                     81 KB
+    Plugin Skins/k40_k37x37.png              81 KB
     Plugin Skins/k40b.png                    82 KB
+    Plugin Skins/k40b_k37x37.png             80 KB
     Plugin Skins/k40v.png                    82 KB
+    Plugin Skins/k40v_k37x37.png             81 KB
     Plugin Skins/k40vb.png                   81 KB
+    Plugin Skins/k40vb_k37x37.png            80 KB
     Plugin Skins/k64.png                     316 KB
+    Plugin Skins/k64_k59x59.png              214 KB
     Plugin Skins/k64b.png                    291 KB
+    Plugin Skins/k64b_k59x59.png             212 KB
     Plugin Skins/k96.png                     1.5 MB
+    Plugin Skins/k96_k88x88.png              547 KB
     Plugin Skins/k96b.png                    1.4 MB
     Plugin Skins/keyA_off.png                2 KB
     Plugin Skins/keyA_on.png                 2 KB
@@ -540,23 +792,41 @@ Build finished: T-MU - VST - TM3
     Plugin Skins/keyZ_off.png                2 KB
     Plugin Skins/keyZ_on.png                 2 KB
     Plugin Skins/kv.png                      312 KB
+    Plugin Skins/kv_k59x59.png               213 KB
     Plugin Skins/kvb.png                     294 KB
+    Plugin Skins/kvb_k59x59.png              216 KB
     Plugin Skins/pad1_off.png                11 KB
+    Plugin Skins/pad1_off_k110x95.png        10 KB
     Plugin Skins/pad1_on.png                 14 KB
+    Plugin Skins/pad1_on_k110x95.png         13 KB
     Plugin Skins/pad2_off.png                11 KB
+    Plugin Skins/pad2_off_k110x95.png        10 KB
     Plugin Skins/pad2_on.png                 14 KB
+    Plugin Skins/pad2_on_k110x95.png         13 KB
     Plugin Skins/pad3_off.png                11 KB
+    Plugin Skins/pad3_off_k110x95.png        10 KB
     Plugin Skins/pad3_on.png                 14 KB
+    Plugin Skins/pad3_on_k110x95.png         13 KB
     Plugin Skins/pad4_off.png                11 KB
+    Plugin Skins/pad4_off_k110x95.png        10 KB
     Plugin Skins/pad4_on.png                 15 KB
+    Plugin Skins/pad4_on_k110x95.png         13 KB
     Plugin Skins/pad5_off.png                11 KB
+    Plugin Skins/pad5_off_k110x95.png        10 KB
     Plugin Skins/pad5_on.png                 15 KB
+    Plugin Skins/pad5_on_k110x95.png         13 KB
     Plugin Skins/pad6_off.png                11 KB
+    Plugin Skins/pad6_off_k110x95.png        10 KB
     Plugin Skins/pad6_on.png                 15 KB
+    Plugin Skins/pad6_on_k110x95.png         13 KB
     Plugin Skins/pad7_off.png                11 KB
+    Plugin Skins/pad7_off_k110x95.png        10 KB
     Plugin Skins/pad7_on.png                 15 KB
+    Plugin Skins/pad7_on_k110x95.png         13 KB
     Plugin Skins/pad8_off.png                11 KB
+    Plugin Skins/pad8_off_k110x95.png        10 KB
     Plugin Skins/pad8_on.png                 15 KB
+    Plugin Skins/pad8_on_k110x95.png         13 KB
     Plugin Skins/pbg.png                     12 KB
     Plugin Skins/pbg_close.png               12 KB
     Plugin Skins/pcards.png                  70 KB
@@ -579,25 +849,45 @@ Build finished: T-MU - VST - TM3
     Plugin Skins/pfam6.png                   2 KB
     Plugin Skins/pfam7.png                   2 KB
     Plugin Skins/phlatch_off.png             2 KB
+    Plugin Skins/phlatch_off_k137x51.png     4 KB
     Plugin Skins/phlatch_on.png              2 KB
+    Plugin Skins/phlatch_on_k137x51.png      4 KB
     Plugin Skins/phon_off.png                2 KB
+    Plugin Skins/phon_off_k137x51.png        4 KB
     Plugin Skins/phon_on.png                 2 KB
+    Plugin Skins/phon_on_k137x51.png         4 KB
     Plugin Skins/phsc0_off.png               2 KB
+    Plugin Skins/phsc0_off_k121x51.png       4 KB
     Plugin Skins/phsc0_on.png                2 KB
+    Plugin Skins/phsc0_on_k121x51.png        4 KB
     Plugin Skins/phsc1_off.png               2 KB
+    Plugin Skins/phsc1_off_k121x51.png       4 KB
     Plugin Skins/phsc1_on.png                2 KB
+    Plugin Skins/phsc1_on_k121x51.png        5 KB
     Plugin Skins/phsc2_off.png               2 KB
+    Plugin Skins/phsc2_off_k121x51.png       4 KB
     Plugin Skins/phsc2_on.png                2 KB
+    Plugin Skins/phsc2_on_k121x51.png        4 KB
     Plugin Skins/phsc3_off.png               2 KB
+    Plugin Skins/phsc3_off_k121x51.png       4 KB
     Plugin Skins/phsc3_on.png                2 KB
+    Plugin Skins/phsc3_on_k121x51.png        4 KB
     Plugin Skins/phsc4_off.png               2 KB
+    Plugin Skins/phsc4_off_k121x51.png       4 KB
     Plugin Skins/phsc4_on.png                2 KB
+    Plugin Skins/phsc4_on_k121x51.png        4 KB
     Plugin Skins/phsc5_off.png               2 KB
+    Plugin Skins/phsc5_off_k121x51.png       4 KB
     Plugin Skins/phsc5_on.png                2 KB
+    Plugin Skins/phsc5_on_k121x51.png        4 KB
     Plugin Skins/phsc6_off.png               2 KB
+    Plugin Skins/phsc6_off_k121x51.png       4 KB
     Plugin Skins/phsc6_on.png                2 KB
+    Plugin Skins/phsc6_on_k121x51.png        4 KB
     Plugin Skins/phsc7_off.png               2 KB
+    Plugin Skins/phsc7_off_k121x51.png       4 KB
     Plugin Skins/phsc7_on.png                2 KB
+    Plugin Skins/phsc7_on_k121x51.png        5 KB
     Plugin Skins/pkeys_bg.png                2 KB
     Plugin Skins/psearch_off.png             2 KB
     Plugin Skins/psearch_on.png              2 KB
@@ -750,29 +1040,50 @@ Build finished: T-MU - VST - TM3
     Plugin Skins/rspace_off.png              2 KB
     Plugin Skins/rspace_on.png               2 KB
     Plugin Skins/t1_off.png                  2 KB
+    Plugin Skins/t1_off_k77x37.png           2 KB
     Plugin Skins/t1_on.png                   3 KB
+    Plugin Skins/t1_on_k77x37.png            3 KB
     Plugin Skins/t2_off.png                  3 KB
+    Plugin Skins/t2_off_k77x37.png           3 KB
     Plugin Skins/t2_on.png                   3 KB
+    Plugin Skins/t2_on_k77x37.png            3 KB
     Plugin Skins/t3_off.png                  3 KB
+    Plugin Skins/t3_off_k77x37.png           3 KB
     Plugin Skins/t3_on.png                   3 KB
+    Plugin Skins/t3_on_k77x37.png            3 KB
     Plugin Skins/t4_off.png                  2 KB
+    Plugin Skins/t4_off_k77x37.png           3 KB
     Plugin Skins/t4_on.png                   3 KB
+    Plugin Skins/t4_on_k77x37.png            3 KB
     Plugin Skins/tm3_browser.png             90 KB
+    Plugin Skins/tm3_browser_ed.png          70 KB
     Plugin Skins/tm3_fx.png                  66 KB
+    Plugin Skins/tm3_fx_ed.png               75 KB
     Plugin Skins/tm3_mix.png                 64 KB
+    Plugin Skins/tm3_mix_ed.png              68 KB
     Plugin Skins/tm3_phrase.png              64 KB
+    Plugin Skins/tm3_phrase_ed.png           73 KB
     Plugin Skins/tm3_search.png              19 KB
     Plugin Skins/tm3g_adsr.png               92 KB
+    Plugin Skins/tm3g_adsr_ed.png            79 KB
     Plugin Skins/tm3g_arpfx.png              90 KB
+    Plugin Skins/tm3g_arpfx_ed.png           70 KB
     Plugin Skins/tm3g_browser.png            171 KB
     Plugin Skins/tm3g_fx.png                 138 KB
     Plugin Skins/tm3g_groove.png             63 KB
+    Plugin Skins/tm3g_groove_ed.png          65 KB
     Plugin Skins/tm3g_morph.png              98 KB
+    Plugin Skins/tm3g_morph_ed.png           81 KB
     Plugin Skins/tm3g_play.png               167 KB
+    Plugin Skins/tm3g_play_ed.png            158 KB
     Plugin Skins/vf.png                      190 KB
+    Plugin Skins/vf_k27x196.png              231 KB
     Plugin Skins/vfb.png                     162 KB
+    Plugin Skins/vfb_k27x196.png             211 KB
     Plugin Skins/vfe.png                     199 KB
+    Plugin Skins/vfe_k33x188.png             255 KB
     Plugin Skins/vfev.png                    194 KB
+    Plugin Skins/vfev_k33x188.png            256 KB
     VST/tm3-arm32.so                         404 KB
     VST/tm3-arm64.so                         489 KB
   Native test build: /home/runner/work/t-mu-plugins/t-mu-plugins/sdk/plugins/TM3/build/native/tm3.so
