@@ -9,7 +9,7 @@ Installed zig 0.17.1
 
 [1/7] Native build (for host_sim and testing on this computer)
   [native] compiling 1 source file -> build/native/tm3.so
-  [native] ok (5.1 MB, 46.0s)
+  [native] ok (5.1 MB, 34.2s)
 
 [2/7] Parameter dump (host_sim) -> build/params.json
   building host_sim (first use) -> /home/runner/work/t-mu-plugins/t-mu-plugins/sdk/.sdk-tools/host_sim
@@ -17,11 +17,11 @@ Installed zig 0.17.1
 
 [3/7] arm32 build (MPC Live/X/One (32-bit))
   [arm32] compiling 1 source file -> build/T-MU - VST - TM3/VST/tm3-arm32.so
-  [arm32] ok (404 KB, 39.3s)
+  [arm32] ok (404 KB, 27.2s)
 
 [4/7] arm64 build (MPC Live II/One+/Key 61/X SE/3 (64-bit))
   [arm64] compiling 1 source file -> build/T-MU - VST - TM3/VST/tm3-arm64.so
-  [arm64] ok (489 KB, 42.4s)
+  [arm64] ok (489 KB, 29.7s)
 
 [5/7] Assemble output folder: build/T-MU - VST - TM3/
   copied plugin.json
@@ -114,22 +114,38 @@ OK     TUI.json: image b_steps_off.png present
 OK     TUI.json: image b_steps_on.png present
 OK     TUI.json: image crow_off.png present
 OK     TUI.json: image crow_on.png present
-OK     TUI.json: image edarp2_off.png present
-OK     TUI.json: image edarp2_on.png present
-OK     TUI.json: image eddn_off.png present
-OK     TUI.json: image eddn_on.png present
-OK     TUI.json: image edhold2_off.png present
-OK     TUI.json: image edhold2_on.png present
-OK     TUI.json: image edklat_off.png present
-OK     TUI.json: image edklat_on.png present
-OK     TUI.json: image edkon_off.png present
-OK     TUI.json: image edkon_on.png present
-OK     TUI.json: image edm0_off.png present
-OK     TUI.json: image edm0_on.png present
-OK     TUI.json: image edm1_off.png present
-OK     TUI.json: image edm1_on.png present
-OK     TUI.json: image edm2_off.png present
-OK     TUI.json: image edm2_on.png present
+OK     TUI.json: image edarp_off.png present
+OK     TUI.json: image edarp_on.png present
+OK     TUI.json: image edbrowse_off.png present
+OK     TUI.json: image edbrowse_on.png present
+OK     TUI.json: image edfader.png present
+OK     TUI.json: image edfxon_off.png present
+OK     TUI.json: image edfxon_on.png present
+OK     TUI.json: image edhold_off.png present
+OK     TUI.json: image edhold_on.png present
+OK     TUI.json: image edkarma_off.png present
+OK     TUI.json: image edkarma_on.png present
+OK     TUI.json: image edlatch_off.png present
+OK     TUI.json: image edlatch_on.png present
+OK     TUI.json: image edpdn_off.png present
+OK     TUI.json: image edpdn_on.png present
+OK     TUI.json: image edpg1.png present
+OK     TUI.json: image edpg2.png present
+OK     TUI.json: image edpg3.png present
+OK     TUI.json: image edpg4.png present
+OK     TUI.json: image edpg5.png present
+OK     TUI.json: image edpg6.png present
+OK     TUI.json: image edpg7.png present
+OK     TUI.json: image edpg8.png present
+OK     TUI.json: image edpg9.png present
+OK     TUI.json: image edpup_off.png present
+OK     TUI.json: image edpup_on.png present
+OK     TUI.json: image edrl0_off.png present
+OK     TUI.json: image edrl0_on.png present
+OK     TUI.json: image edrl1_off.png present
+OK     TUI.json: image edrl1_on.png present
+OK     TUI.json: image edrl2_off.png present
+OK     TUI.json: image edrl2_on.png present
 OK     TUI.json: image edsc0_off.png present
 OK     TUI.json: image edsc0_on.png present
 OK     TUI.json: image edsc1_off.png present
@@ -146,8 +162,42 @@ OK     TUI.json: image edsc6_off.png present
 OK     TUI.json: image edsc6_on.png present
 OK     TUI.json: image edsc7_off.png present
 OK     TUI.json: image edsc7_on.png present
-OK     TUI.json: image edup_off.png present
-OK     TUI.json: image edup_on.png present
+OK     TUI.json: image edsplit_off.png present
+OK     TUI.json: image edsplit_on.png present
+OK     TUI.json: image edsub0_off.png present
+OK     TUI.json: image edsub0_on.png present
+OK     TUI.json: image edsub1_off.png present
+OK     TUI.json: image edsub1_on.png present
+OK     TUI.json: image edsub2_off.png present
+OK     TUI.json: image edsub2_on.png present
+OK     TUI.json: image edtab0_off.png present
+OK     TUI.json: image edtab0_on.png present
+OK     TUI.json: image edtab1_off.png present
+OK     TUI.json: image edtab1_on.png present
+OK     TUI.json: image edtab2_off.png present
+OK     TUI.json: image edtab2_on.png present
+OK     TUI.json: image edtab3_off.png present
+OK     TUI.json: image edtab3_on.png present
+OK     TUI.json: image edtab4_off.png present
+OK     TUI.json: image edtab4_on.png present
+OK     TUI.json: image edtab5_off.png present
+OK     TUI.json: image edtab5_on.png present
+OK     TUI.json: image edtab6_off.png present
+OK     TUI.json: image edtab6_on.png present
+OK     TUI.json: image edtab7_off.png present
+OK     TUI.json: image edtab7_on.png present
+OK     TUI.json: image edtab8_off.png present
+OK     TUI.json: image edtab8_on.png present
+OK     TUI.json: image edtab9_off.png present
+OK     TUI.json: image edtab9_on.png present
+OK     TUI.json: image edtone0_off.png present
+OK     TUI.json: image edtone0_on.png present
+OK     TUI.json: image edtone1_off.png present
+OK     TUI.json: image edtone1_on.png present
+OK     TUI.json: image edtone2_off.png present
+OK     TUI.json: image edtone2_on.png present
+OK     TUI.json: image edtone3_off.png present
+OK     TUI.json: image edtone3_on.png present
 OK     TUI.json: image fmorph.png present
 OK     TUI.json: image fmorph_l.png present
 OK     TUI.json: image ftype.png present
@@ -455,7 +505,7 @@ Build finished: T-MU - VST - TM3
     plugin.json                              423 B
     version.xml                              152 B
     Plugin Skins/Q-Links.json                5 KB
-    Plugin Skins/TUI.json                    885 KB
+    Plugin Skins/TUI.json                    1.1 MB
     Plugin Skins/b_ampmode_off.png           3 KB
     Plugin Skins/b_ampmode_on.png            4 KB
     Plugin Skins/b_arp_off.png               3 KB
@@ -508,40 +558,90 @@ Build finished: T-MU - VST - TM3
     Plugin Skins/b_steps_on.png              3 KB
     Plugin Skins/crow_off.png                837 B
     Plugin Skins/crow_on.png                 2 KB
-    Plugin Skins/edarp2_off.png              962 B
-    Plugin Skins/edarp2_on.png               1 KB
-    Plugin Skins/eddn_off.png                515 B
-    Plugin Skins/eddn_on.png                 486 B
-    Plugin Skins/edhold2_off.png             998 B
-    Plugin Skins/edhold2_on.png              1 KB
-    Plugin Skins/edklat_off.png              2 KB
-    Plugin Skins/edklat_on.png               2 KB
-    Plugin Skins/edkon_off.png               2 KB
-    Plugin Skins/edkon_on.png                2 KB
-    Plugin Skins/edm0_off.png                2 KB
-    Plugin Skins/edm0_on.png                 2 KB
-    Plugin Skins/edm1_off.png                2 KB
-    Plugin Skins/edm1_on.png                 2 KB
-    Plugin Skins/edm2_off.png                2 KB
-    Plugin Skins/edm2_on.png                 2 KB
-    Plugin Skins/edsc0_off.png               408 B
-    Plugin Skins/edsc0_on.png                457 B
-    Plugin Skins/edsc1_off.png               606 B
-    Plugin Skins/edsc1_on.png                682 B
-    Plugin Skins/edsc2_off.png               635 B
-    Plugin Skins/edsc2_on.png                690 B
-    Plugin Skins/edsc3_off.png               533 B
-    Plugin Skins/edsc3_on.png                578 B
-    Plugin Skins/edsc4_off.png               580 B
-    Plugin Skins/edsc4_on.png                640 B
-    Plugin Skins/edsc5_off.png               653 B
-    Plugin Skins/edsc5_on.png                716 B
-    Plugin Skins/edsc6_off.png               465 B
-    Plugin Skins/edsc6_on.png                530 B
-    Plugin Skins/edsc7_off.png               659 B
-    Plugin Skins/edsc7_on.png                716 B
-    Plugin Skins/edup_off.png                486 B
-    Plugin Skins/edup_on.png                 457 B
+    Plugin Skins/edarp_off.png               580 B
+    Plugin Skins/edarp_on.png                682 B
+    Plugin Skins/edbrowse_off.png            1 KB
+    Plugin Skins/edbrowse_on.png             1 KB
+    Plugin Skins/edfader.png                 12 KB
+    Plugin Skins/edfxon_off.png              105 B
+    Plugin Skins/edfxon_on.png               131 B
+    Plugin Skins/edhold_off.png              562 B
+    Plugin Skins/edhold_on.png               645 B
+    Plugin Skins/edkarma_off.png             775 B
+    Plugin Skins/edkarma_on.png              906 B
+    Plugin Skins/edlatch_off.png             704 B
+    Plugin Skins/edlatch_on.png              795 B
+    Plugin Skins/edpdn_off.png               159 B
+    Plugin Skins/edpdn_on.png                183 B
+    Plugin Skins/edpg1.png                   21 KB
+    Plugin Skins/edpg2.png                   15 KB
+    Plugin Skins/edpg3.png                   17 KB
+    Plugin Skins/edpg4.png                   18 KB
+    Plugin Skins/edpg5.png                   10 KB
+    Plugin Skins/edpg6.png                   17 KB
+    Plugin Skins/edpg7.png                   24 KB
+    Plugin Skins/edpg8.png                   23 KB
+    Plugin Skins/edpg9.png                   17 KB
+    Plugin Skins/edpup_off.png               151 B
+    Plugin Skins/edpup_on.png                179 B
+    Plugin Skins/edrl0_off.png               732 B
+    Plugin Skins/edrl0_on.png                739 B
+    Plugin Skins/edrl1_off.png               875 B
+    Plugin Skins/edrl1_on.png                867 B
+    Plugin Skins/edrl2_off.png               606 B
+    Plugin Skins/edrl2_on.png                600 B
+    Plugin Skins/edsc0_off.png               246 B
+    Plugin Skins/edsc0_on.png                209 B
+    Plugin Skins/edsc1_off.png               314 B
+    Plugin Skins/edsc1_on.png                305 B
+    Plugin Skins/edsc2_off.png               329 B
+    Plugin Skins/edsc2_on.png                307 B
+    Plugin Skins/edsc3_off.png               276 B
+    Plugin Skins/edsc3_on.png                234 B
+    Plugin Skins/edsc4_off.png               305 B
+    Plugin Skins/edsc4_on.png                290 B
+    Plugin Skins/edsc5_off.png               316 B
+    Plugin Skins/edsc5_on.png                305 B
+    Plugin Skins/edsc6_off.png               272 B
+    Plugin Skins/edsc6_on.png                247 B
+    Plugin Skins/edsc7_off.png               314 B
+    Plugin Skins/edsc7_on.png                301 B
+    Plugin Skins/edsplit_off.png             101 B
+    Plugin Skins/edsplit_on.png              127 B
+    Plugin Skins/edsub0_off.png              1 KB
+    Plugin Skins/edsub0_on.png               1 KB
+    Plugin Skins/edsub1_off.png              1 KB
+    Plugin Skins/edsub1_on.png               1 KB
+    Plugin Skins/edsub2_off.png              1 KB
+    Plugin Skins/edsub2_on.png               1 KB
+    Plugin Skins/edtab0_off.png              815 B
+    Plugin Skins/edtab0_on.png               846 B
+    Plugin Skins/edtab1_off.png              914 B
+    Plugin Skins/edtab1_on.png               1007 B
+    Plugin Skins/edtab2_off.png              1 KB
+    Plugin Skins/edtab2_on.png               2 KB
+    Plugin Skins/edtab3_off.png              725 B
+    Plugin Skins/edtab3_on.png               699 B
+    Plugin Skins/edtab4_off.png              1 KB
+    Plugin Skins/edtab4_on.png               1 KB
+    Plugin Skins/edtab5_off.png              668 B
+    Plugin Skins/edtab5_on.png               682 B
+    Plugin Skins/edtab6_off.png              2 KB
+    Plugin Skins/edtab6_on.png               2 KB
+    Plugin Skins/edtab7_off.png              1 KB
+    Plugin Skins/edtab7_on.png               1 KB
+    Plugin Skins/edtab8_off.png              643 B
+    Plugin Skins/edtab8_on.png               607 B
+    Plugin Skins/edtab9_off.png              980 B
+    Plugin Skins/edtab9_on.png               985 B
+    Plugin Skins/edtone0_off.png             101 B
+    Plugin Skins/edtone0_on.png              127 B
+    Plugin Skins/edtone1_off.png             101 B
+    Plugin Skins/edtone1_on.png              127 B
+    Plugin Skins/edtone2_off.png             101 B
+    Plugin Skins/edtone2_on.png              127 B
+    Plugin Skins/edtone3_off.png             101 B
+    Plugin Skins/edtone3_on.png              127 B
     Plugin Skins/fmorph.png                  179 KB
     Plugin Skins/fmorph_l.png                500 KB
     Plugin Skins/ftype.png                   477 KB
@@ -827,7 +927,7 @@ Build finished: T-MU - VST - TM3
     Plugin Skins/t4_off.png                  2 KB
     Plugin Skins/t4_on.png                   3 KB
     Plugin Skins/tm3_browser.png             90 KB
-    Plugin Skins/tm3_editor.png              65 KB
+    Plugin Skins/tm3_editor.png              52 KB
     Plugin Skins/tm3_fx.png                  66 KB
     Plugin Skins/tm3_mix.png                 64 KB
     Plugin Skins/tm3_phrase.png              64 KB
