@@ -9,7 +9,7 @@ Installed zig 0.17.1
 
 [1/7] Native build (for host_sim and testing on this computer)
   [native] compiling 1 source file -> build/native/tm3.so
-  [native] ok (5.1 MB, 34.2s)
+  [native] ok (5.1 MB, 49.2s)
 
 [2/7] Parameter dump (host_sim) -> build/params.json
   building host_sim (first use) -> /home/runner/work/t-mu-plugins/t-mu-plugins/sdk/.sdk-tools/host_sim
@@ -17,11 +17,11 @@ Installed zig 0.17.1
 
 [3/7] arm32 build (MPC Live/X/One (32-bit))
   [arm32] compiling 1 source file -> build/T-MU - VST - TM3/VST/tm3-arm32.so
-  [arm32] ok (404 KB, 27.2s)
+  [arm32] ok (404 KB, 41.8s)
 
 [4/7] arm64 build (MPC Live II/One+/Key 61/X SE/3 (64-bit))
   [arm64] compiling 1 source file -> build/T-MU - VST - TM3/VST/tm3-arm64.so
-  [arm64] ok (489 KB, 29.7s)
+  [arm64] ok (489 KB, 44.6s)
 
 [5/7] Assemble output folder: build/T-MU - VST - TM3/
   copied plugin.json
@@ -574,7 +574,7 @@ Build finished: T-MU - VST - TM3
     Plugin Skins/edpdn_off.png               159 B
     Plugin Skins/edpdn_on.png                183 B
     Plugin Skins/edpg1.png                   21 KB
-    Plugin Skins/edpg2.png                   15 KB
+    Plugin Skins/edpg2.png                   17 KB
     Plugin Skins/edpg3.png                   17 KB
     Plugin Skins/edpg4.png                   18 KB
     Plugin Skins/edpg5.png                   10 KB
