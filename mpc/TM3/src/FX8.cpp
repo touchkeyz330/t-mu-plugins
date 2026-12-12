@@ -99,10 +99,14 @@ enum
     kBrowseOpen, kSearchOn, kFamBtn8, kFavBtn1, kFavBtn24 = kFavBtn1 + 23, kFavLit1, kFavLit24 = kFavLit1 + 23,
     // PHRASE engine (KARMA-style): style, scenes, latch, 8 real-time sliders
     kPhOn, kPhStyle, kPhLatch, kPhScene, kPhRate, kPhSwing, kPhLength, kPhDyn, kPhDensity, kPhRange, kPhVariation, kPhHuman, kPhRoll,
+    // MPC hardware pads -> chord pads: which note each MPC pad sends (MPC default map, chromatic, or learned pad by pad)
+    kPadMap, kPadNote1, kPadNote8 = kPadNote1 + 7, kPadLearnStep,
     kNumParams
 };
 
 constexpr int kNumVoices = 32;
+// the MPC's own default pad notes for pads A01..A08 (A01 = C#1, A02 = C1, A03 = F#1, A04 = A#4, ...)
+constexpr int kMpcPadMap[8] = {37, 36, 42, 82, 40, 38, 46, 44};
 constexpr int kSub = 32;
 constexpr int kMaxActive = 28;      // 4 spare voices so a stolen voice can fade out
 constexpr int kSynthVoices = 16;
@@ -695,6 +699,13 @@ public:
         addParam(mpc::floatParam("phvar", "Phrase Variation", 0.0f, 100.0f, 0.0f, "%", 0));
         addParam(mpc::floatParam("phhum", "Phrase Humanize", 0.0f, 100.0f, 10.0f, "%", 0));
         addParam(mpc::floatParam("phroll", "Phrase Rolls", 0.0f, 100.0f, 0.0f, "%", 0));
+        addParam(mpc::choiceParam("padmap", "Pad Map", {"MPC Default", "Chromatic", "Learned"}, 0));
+        {
+            static const char* pnId[8] = {"padnote1", "padnote2", "padnote3", "padnote4", "padnote5", "padnote6", "padnote7", "padnote8"};
+            static const char* pnNm[8] = {"Pad Note 1", "Pad Note 2", "Pad Note 3", "Pad Note 4", "Pad Note 5", "Pad Note 6", "Pad Note 7", "Pad Note 8"};
+            for (int i = 0; i < 8; ++i) addParam(mpc::intParam(pnId[i], pnNm[i], 0, 127, kMpcPadMap[i]));
+        }
+        addParam(mpc::intParam("padlstep", "Pad Learn Step", 0, 8, 0));
         buildFamilies();
 
         int count = 0;
@@ -738,7 +749,7 @@ public:
     int lastSyncKey_ = -1;
     static bool soundParam(int i) { return i == kCategory || i == kPatch; }
     static bool noisyParam(int i) { return i == kMeterL || i == kMeterR || i == kStatus || i == kHdrInfo || i == kCatPage || i == kPresetPage ||
-                                           (i >= kRow1 && i <= kRow8) || (i >= kRow9 && i <= kRow16) || (i >= kRow17 && i <= kRow24) || i == kBrowseOpen || i == kSearchOn || (i >= kFavLit1 && i <= kFavLit24) || (i >= kCatRow1 && i <= kCatRow8) || i == kSearchDisp; }
+                                           (i >= kRow1 && i <= kRow8) || (i >= kRow9 && i <= kRow16) || (i >= kRow17 && i <= kRow24) || i == kBrowseOpen || i == kSearchOn || (i >= kFavLit1 && i <= kFavLit24) || (i >= kCatRow1 && i <= kCatRow8) || i == kSearchDisp || i == kPadLearnStep; }
     void syncPrograms()
     {
         progDirty_.store(false);
@@ -808,6 +819,9 @@ public:
         if (index == kHdrInfo) { out = hdrInfo(); return true; }
         if (index == kPadBase) { static const char* nn[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
                                  const int v = (int)std::lround(plain); out = std::string("pad 1 = ") + nn[v % 12] + std::to_string(v / 12 - 2); return true; }
+        if (index == kPadLearnStep) { out = getBool(kPadLearn) ? "hit MPC pad " + std::to_string((int)std::lround(plain) + 1) : ""; return true; }
+        if (index >= kPadNote1 && index <= kPadNote8) { static const char* nn[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+                                 const int v = (int)std::lround(plain); out = nn[v % 12] + std::to_string(v / 12 - 2) + "  (" + std::to_string(v) + ")"; return true; }
         if (index == kStatus) { out = plain >= 0.5f ? "LOADING" : "READY"; return true; }
         if (index == kCatPage) { out = pageText(catTop(), 8, (int)famList().size()); return true; }
         if (index == kPresetPage) { const int n = countList(), t = listTop(); out = n == 0 ? std::string("0 sounds") : std::to_string(t + 1) + "-" + std::to_string(std::min(n, t + kPage)) + " of " + std::to_string(n); return true; }
@@ -898,6 +912,7 @@ public:
         readParams();
         const bool panic = getBool(kPanic);
         if (takeHit(kPanic) || (panic && !lastPanic_)) { allOff(true); heldCount_ = 0; arpCount_ = 0; }
+        { const bool lrn = getBool(kPadLearn); if (lrn != lastLearn_ && getInt(kPadLearnStep) != 0) writeParam(kPadLearnStep, 0.0f); lastLearn_ = lrn; }
         lastPanic_ = panic;
         {
             // PREV / NEXT patch buttons (wrap around inside the category)
@@ -1308,23 +1323,36 @@ private:
     }
 
     // ---------------- MIDI + play logic
-    bool selfWrite_ = false; int hwVel_[8] = {}; bool hwHeld_[8] = {};
+    bool selfWrite_ = false, lastLearn_ = false; int hwVel_[8] = {}; bool hwHeld_[8] = {};
     void hwPad(int p, bool down, int vel)
     {
         hwHeld_[p] = down; if (down) hwVel_[p] = vel;
         selfWrite_ = true; writeParam(kPad1 + p, down ? 1.0f : 0.0f); selfWrite_ = false;   // lights the pad on screen too
     }
+    int padFor(int note)
+    {
+        const int mode = getInt(kPadMap);
+        if (mode == 1) { const int p = note - getInt(kPadBase); return p >= 0 && p < 8 ? p : -1; }
+        for (int i = 0; i < 8; ++i) if ((mode == 2 ? getInt(kPadNote1 + i) : kMpcPadMap[i]) == note) return i;
+        return -1;
+    }
     void handleMidi(const mpc::MidiEvent& e)
     {
         if ((e.isNoteOn() || e.isNoteOff()) && getBool(kPadTrig))
         {
-            if (e.isNoteOn() && getBool(kPadLearn))
+            if (getBool(kPadLearn))
             {
-                writeParam(kPadBase, (float)e.note()); writeParam(kPadLearn, 0.0f);
+                // LEARN: hit MPC pads 1..8 in order; each note is stored for that chord pad
+                if (!e.isNoteOn()) return;
+                int st = mpc::clamp(getInt(kPadLearnStep), 0, 7);
+                for (int i = 0; i < st; ++i) if (getInt(kPadNote1 + i) == e.note()) return;   // same pad twice: ignore
+                writeParam(kPadNote1 + st, (float)e.note()); ++st;
+                if (st >= 8) { writeParam(kPadLearnStep, 0.0f); writeParam(kPadMap, 2.0f); writeParam(kPadLearn, 0.0f); }
+                else writeParam(kPadLearnStep, (float)st);
                 return;
             }
-            const int p = e.note() - getInt(kPadBase);
-            if (p >= 0 && p < 8) { hwPad(p, e.isNoteOn(), e.velocity()); return; }
+            const int p = padFor(e.note());
+            if (p >= 0) { hwPad(p, e.isNoteOn(), e.velocity()); return; }
         }
         if (e.isNoteOn()) keyDown(e.note(), e.velocity());
         else if (e.isNoteOff()) keyUp(e.note());
