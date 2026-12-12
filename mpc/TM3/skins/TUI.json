@@ -40097,7 +40097,7 @@
         "map": [
          {
           "key": "Data",
-          "value": "Parameter 13"
+          "value": "Parameter 21"
          }
         ]
        },
@@ -40129,7 +40129,7 @@
         "map": [
          {
           "key": "Data",
-          "value": "Parameter 14"
+          "value": "Parameter 20"
          }
         ]
        },
@@ -40161,7 +40161,7 @@
         "map": [
          {
           "key": "Data",
-          "value": "Parameter 15"
+          "value": "Parameter 16"
          }
         ]
        },
@@ -45796,8 +45796,8 @@
        "version": 2,
        "componentData": {
         "version": 1,
-        "name": "edfld260x18_11_be",
-        "type": "edfld260x18_11_be",
+        "name": "edbar150x18",
+        "type": "edbar150x18",
         "data": {
          "version": 1,
          "handleName": "Data"
@@ -45808,7 +45808,7 @@
         "map": [
          {
           "key": "Data",
-          "value": "Parameter 13"
+          "value": "Parameter 23"
          }
         ]
        },
@@ -45818,7 +45818,7 @@
         "showWhenDataModelInvalid": "Hide",
         "whenVisible": "Always",
         "boundsType": "Absolute",
-        "bounds": "820 246 260 18",
+        "bounds": "820 246 150 18",
         "additionalInvalidatingHandles": [
          "IndexedEnabling/2/10/Local/10/edtab"
         ]
@@ -45828,8 +45828,8 @@
        "version": 2,
        "componentData": {
         "version": 1,
-        "name": "edfld260x18_11_be",
-        "type": "edfld260x18_11_be",
+        "name": "ednum104x18_11",
+        "type": "ednum104x18_11",
         "data": {
          "version": 1,
          "handleName": "Data"
@@ -45840,7 +45840,7 @@
         "map": [
          {
           "key": "Data",
-          "value": "Parameter 14"
+          "value": "Parameter 23"
          }
         ]
        },
@@ -45850,7 +45850,7 @@
         "showWhenDataModelInvalid": "Hide",
         "whenVisible": "Always",
         "boundsType": "Absolute",
-        "bounds": "820 276 260 18",
+        "bounds": "976 246 104 18",
         "additionalInvalidatingHandles": [
          "IndexedEnabling/2/10/Local/10/edtab"
         ]
@@ -45860,8 +45860,8 @@
        "version": 2,
        "componentData": {
         "version": 1,
-        "name": "edfld260x18_11_be",
-        "type": "edfld260x18_11_be",
+        "name": "edbar150x18",
+        "type": "edbar150x18",
         "data": {
          "version": 1,
          "handleName": "Data"
@@ -45872,7 +45872,7 @@
         "map": [
          {
           "key": "Data",
-          "value": "Parameter 15"
+          "value": "Parameter 69"
          }
         ]
        },
@@ -45882,7 +45882,103 @@
         "showWhenDataModelInvalid": "Hide",
         "whenVisible": "Always",
         "boundsType": "Absolute",
-        "bounds": "820 306 260 18",
+        "bounds": "820 276 150 18",
+        "additionalInvalidatingHandles": [
+         "IndexedEnabling/2/10/Local/10/edtab"
+        ]
+       }
+      },
+      {
+       "version": 2,
+       "componentData": {
+        "version": 1,
+        "name": "ednum104x18_11",
+        "type": "ednum104x18_11",
+        "data": {
+         "version": 1,
+         "handleName": "Data"
+        }
+       },
+       "handle remapping": {
+        "version": 1,
+        "map": [
+         {
+          "key": "Data",
+          "value": "Parameter 69"
+         }
+        ]
+       },
+       "bounds": {
+        "version": 2,
+        "acceptsHWFocus": "Yes",
+        "showWhenDataModelInvalid": "Hide",
+        "whenVisible": "Always",
+        "boundsType": "Absolute",
+        "bounds": "976 276 104 18",
+        "additionalInvalidatingHandles": [
+         "IndexedEnabling/2/10/Local/10/edtab"
+        ]
+       }
+      },
+      {
+       "version": 2,
+       "componentData": {
+        "version": 1,
+        "name": "edbar150x18",
+        "type": "edbar150x18",
+        "data": {
+         "version": 1,
+         "handleName": "Data"
+        }
+       },
+       "handle remapping": {
+        "version": 1,
+        "map": [
+         {
+          "key": "Data",
+          "value": "Parameter 22"
+         }
+        ]
+       },
+       "bounds": {
+        "version": 2,
+        "acceptsHWFocus": "Yes",
+        "showWhenDataModelInvalid": "Hide",
+        "whenVisible": "Always",
+        "boundsType": "Absolute",
+        "bounds": "820 306 150 18",
+        "additionalInvalidatingHandles": [
+         "IndexedEnabling/2/10/Local/10/edtab"
+        ]
+       }
+      },
+      {
+       "version": 2,
+       "componentData": {
+        "version": 1,
+        "name": "ednum104x18_11",
+        "type": "ednum104x18_11",
+        "data": {
+         "version": 1,
+         "handleName": "Data"
+        }
+       },
+       "handle remapping": {
+        "version": 1,
+        "map": [
+         {
+          "key": "Data",
+          "value": "Parameter 22"
+         }
+        ]
+       },
+       "bounds": {
+        "version": 2,
+        "acceptsHWFocus": "Yes",
+        "showWhenDataModelInvalid": "Hide",
+        "whenVisible": "Always",
+        "boundsType": "Absolute",
+        "bounds": "976 306 104 18",
         "additionalInvalidatingHandles": [
          "IndexedEnabling/2/10/Local/10/edtab"
         ]
